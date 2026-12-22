@@ -77,7 +77,10 @@ a { color: var(--link); }
 :focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
 
 /* Shell */
-.shell { display: grid; grid-template-columns: 250px minmax(0, 1fr); min-height: 100vh; }
+/* The pane never takes more than 40% of the window, whatever width was saved. */
+.shell { display: grid; grid-template-columns: min(var(--side, 250px), 40vw) minmax(0, 1fr); min-height: 100vh; }
+.resizer { position: absolute; top: 0; bottom: 0; right: -1px; width: 8px; cursor: col-resize; touch-action: none; }
+.resizer:hover, .resizer:active, .resizer:focus-visible { outline: none; background: linear-gradient(var(--orange), var(--pink), var(--purple), var(--blue)) right / 3px 100% no-repeat; }
 aside {
   position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; gap: 28px;
   padding: 24px 16px; border-right: 1px solid var(--border); background: var(--panel); backdrop-filter: blur(14px);
@@ -234,6 +237,7 @@ legend { color: var(--muted); font-size: 14px; margin-bottom: 8px; padding: 0; }
 }
 @media (max-width: 700px) {
   .shell { display: block; }
+  .resizer { display: none; }
   aside { position: static; height: auto; flex-direction: row; justify-content: space-between; align-items: center; padding: 10px 16px; border-right: 0; border-bottom: 1px solid var(--border); }
   .who > span:last-child { display: none; }
   .who { margin: 0; }
@@ -295,5 +299,5 @@ h3 .rename { margin-left: 12px; font-size: 12px; letter-spacing: 0; text-transfo
 }
 
 /* Beside the sidebar, the watermark is centred on the content. */
-@media (min-width: 701px) { body:has(.shell)::after { left: calc(50% + 125px); } }
+@media (min-width: 701px) { body:has(.shell)::after { left: calc(50% + min(var(--side, 250px), 40vw) / 2); } }
 :root[data-theme="light"] .google-button { border: 1px solid var(--border); box-shadow: 0 4px 14px rgb(23 21 31 / 0.08); }

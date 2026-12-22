@@ -2,6 +2,7 @@ import { CalendarDays, CalendarRange, Ellipsis, ListChecks, MessageCircleQuestio
 import { useEffect, useState } from "react";
 import { fetchMe, type User } from "./api";
 import Icon, { IconGradient } from "./components/Icon";
+import SidebarResizer from "./components/SidebarResizer";
 import ThemeToggle from "./components/ThemeToggle";
 import AddNote from "./pages/AddNote";
 import Ask from "./pages/Ask";
@@ -74,6 +75,7 @@ export default function App() {
     <div className="shell">
       <IconGradient />
       <aside>
+        <SidebarResizer />
         <a className="brand" href="#/today">
           <img src="/logo.png" alt="" width="52" height="52" />
           <strong className="wordmark">Cognify</strong>
