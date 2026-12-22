@@ -8,7 +8,8 @@ Built as the mini project for The Innoverse's Junior Developer role.
 
 - **Add a note:** summary and action items. Nothing is saved until you confirm.
 - **Tasks:** one list across all notes, with due date, priority and done. Tasks can also be typed in.
-- **Today:** open tasks ranked with a reason each, fitted around working hours, with a suggested bedtime. Night shifts are handled.
+- **Today:** open tasks ranked with a reason each, fitted around working hours and bookings, with a suggested bedtime. Night shifts are handled.
+- **Calendar:** reads Google Calendar (read only), imports `.ics` files, and reads class and exam timetables from a PDF, photo, CSV or pasted text. You check entries before they are saved, and each exam becomes a task.
 - **Settings:** student, employee or both; working hours; sleep, getting-ready and travel time.
 
 ## Run it
@@ -38,7 +39,7 @@ macOS or Linux: the same steps, with `.venv/bin/python` in place of `.\.venv\Scr
 
 In the [Google Cloud console](https://console.cloud.google.com/):
 
-1. Create a project.
+1. Create a project, and under **APIs & Services** enable the **Google Calendar API**.
 2. Under **Google Auth Platform**, set up the consent screen with audience **External**, leave it in **Testing**, and add your own Google address as a test user.
 3. Under **Data access**, add the scope `https://www.googleapis.com/auth/calendar.events.readonly`.
 4. Under **Clients**, create a **Web application** client with the redirect address `http://localhost:8000/auth/callback`.
@@ -91,6 +92,10 @@ What the samples showed:
 - The model is not the same on every run. "End of January" was read as a date on one run and left empty on others, which is why you review before saving.
 - Most replies took under 10 seconds; some took over 40.
 
+### Calendar samples
+
+`samples/` also has an invented exam timetable (`exam-timetable.png`, with one end time deliberately unreadable), a class timetable (`class-timetable.csv`) and a calendar file (`work-meetings.ics`, events from January 2027; only the next 60 days are imported). The real model read both timetables and left the unreadable time empty rather than guessing it.
+
 ## Decisions, and why
 
 | Decision | Why |
@@ -125,16 +130,16 @@ The tests passed, because they only used the sentence shapes the AI had in mind.
 - Keys and secrets live in `backend/.env`, which is not committed.
 - Google refresh tokens are encrypted before they are stored.
 - Every database query is limited to the signed-in user, and tests check that one user cannot read another's records.
-- Notes are sent to Google's Gemini API. On the free tier Google may use them to improve its products, so do not paste anything confidential. Cognify asks the API not to store requests.
+- Cognify only reads your Google Calendar. It never changes it.
+- Notes and uploaded timetables are sent to Google's Gemini API. On the free tier Google may use them to improve its products, so do not paste anything confidential. Cognify asks the API not to store requests.
 
 ## Not built yet
 
-- **Calendar:** sign-in asks for read-only calendar permission, but Cognify does not read the calendar yet. Calendar files and timetable uploads are not built either.
+- Removing an imported event or timetable.
 - Week view, groups, opening a task's source note, deleting a note, and questions about past notes.
 
 ## What I would improve
 
-- Read Google Calendar and timetables, so the plan reflects the real day.
 - Show the line each action came from during review, so checking is quicker.
 - Return from "Add note" at once and read in the background, since some replies are slow.
 - Test the screens automatically; today only the server has tests.

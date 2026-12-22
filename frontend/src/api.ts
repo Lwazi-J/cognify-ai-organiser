@@ -60,7 +60,28 @@ export type Plan = {
   tasks: PlanTask[];
   blocks: Block[];
   clashes: string[];
+  all_day: string[];
 };
+
+export type CalendarEntry = { title: string; starts_at: string; ends_at: string; all_day: boolean };
+export type CalendarState = {
+  connected: boolean;
+  last_read_at: string | null;
+  upcoming: CalendarEntry[];
+  clashes: string[];
+};
+export type TimetableEntry = {
+  title: string;
+  date: string;
+  weekday: string;
+  start: string;
+  end: string;
+  group_name: string;
+};
+export type ImportKind = "calendar" | "class" | "exam";
+export type Preview =
+  | { id: number; type: "calendar"; entries: CalendarEntry[] }
+  | { id: number; type: "class" | "exam"; entries: TimetableEntry[] };
 
 export class ApiError extends Error {
   constructor(message: string, readonly noteId?: number) {
@@ -73,8 +94,9 @@ async function send<T>(method: string, url: string, body?: unknown): Promise<T> 
   try {
     response = await fetch(url, {
       method,
-      headers: { "X-Cognify": "1", ...(body ? { "Content-Type": "application/json" } : {}) },
-      body: body ? JSON.stringify(body) : undefined,
+      // A form sets its own content type, including the boundary between its parts.
+      headers: { "X-Cognify": "1", ...(body && !(body instanceof FormData) ? { "Content-Type": "application/json" } : {}) },
+      body: body instanceof FormData ? body : body ? JSON.stringify(body) : undefined,
     });
   } catch {
     throw new ApiError("Cognify cannot be reached. Check that the server is running.");
@@ -109,6 +131,23 @@ export const changeTask = (id: number, change: Partial<TaskFields> & { status?: 
 export const getProfile = () => send<Profile | null>("GET", "/v1/profile");
 export const saveProfile = (profile: Profile) => send<Profile>("PUT", "/v1/profile", profile);
 export const getPlan = () => send<Plan>("GET", "/v1/plan/today");
+
+export const getCalendar = () => send<CalendarState>("GET", "/v1/calendar");
+export const refreshCalendar = () => send<CalendarState>("POST", "/v1/calendar/refresh");
+
+export function readImport(kind: ImportKind, file: File | undefined, text: string) {
+  const form = new FormData();
+  if (file) form.append("file", file);
+  if (kind === "calendar") return send<Preview>("POST", "/v1/imports/calendar", form);
+  form.append("kind", kind);
+  form.append("text", text);
+  return send<Preview>("POST", "/v1/imports/timetable", form);
+}
+
+export const confirmImport = (
+  id: number,
+  body: { keep?: number[]; entries?: TimetableEntry[]; repeat_until?: string | null },
+) => send<{ added: number; tasks: number }>("POST", `/v1/imports/${id}/confirm`, body);
 
 /** Today's date as YYYY-MM-DD in the user's own time zone. */
 export function today(): string {

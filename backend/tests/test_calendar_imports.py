@@ -1,0 +1,159 @@
+import json
+from datetime import date, timedelta
+
+import pytest
+from fastapi.testclient import TestClient
+
+from app.services import calendar
+
+APP = {"X-Cognify": "1"}
+DAY = date.today() + timedelta(days=3)
+STAMP = DAY.strftime("%Y%m%d")
+
+
+def ics(*events):
+    body = "".join(
+        f"BEGIN:VEVENT\r\nUID:{title}\r\nSUMMARY:{title}\r\nDTSTART:{STAMP}T{start}00Z\r\n"
+        f"DTEND:{STAMP}T{end}00Z\r\n{extra}END:VEVENT\r\n"
+        for title, start, end, extra in events
+    )
+    return f"BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:test\r\n{body}END:VCALENDAR\r\n".encode()
+
+
+class FakeModel:
+    def __init__(self):
+        self.entries, self.content = [], None
+
+    def generate_json(self, instructions, content, schema):
+        self.content = content
+        return json.dumps({"entries": self.entries})
+
+
+def entry(title, **values):
+    return {"title": title, "date": "", "weekday": "", "start": "", "end": "", "group_name": "", **values}
+
+
+@pytest.fixture
+def alice(app, client, google):
+    google.sign_in(client)
+    app.state.llm = FakeModel()
+    return client
+
+
+@pytest.fixture
+def events(monkeypatch):
+    """Stand-in for Google Calendar: change the returned list to change the calendar."""
+    found = [
+        {
+            "summary": "Team meeting",
+            "start": {"dateTime": f"{DAY}T09:00:00+00:00"},
+            "end": {"dateTime": f"{DAY}T10:00:00+00:00"},
+        },
+        {"summary": "Holiday", "start": {"date": str(DAY)}, "end": {"date": str(DAY + timedelta(days=1))}},
+        {"status": "cancelled", "summary": "Gone"},
+    ]
+    monkeypatch.setattr(calendar, "access_token", lambda settings, refresh: "token")
+    monkeypatch.setattr(calendar, "list_events", lambda *args: list(found))
+    return found
+
+
+def upload(client, data):
+    return client.post("/v1/imports/calendar", files={"file": ("a.ics", data)}, headers=APP)
+
+
+def confirm(client, import_id, **body):
+    return client.post(f"/v1/imports/{import_id}/confirm", json=body, headers=APP)
+
+
+def titles(client):
+    return [e["title"] for e in client.get("/v1/calendar").json()["upcoming"]]
+
+
+def test_reimport_adds_nothing(alice):
+    data = ics(("Dentist", "0900", "1000", ""))
+    first = upload(alice, data).json()
+    assert titles(alice) == []  # nothing is saved before confirming
+    assert confirm(alice, first["id"], keep=[0]).json() == {"added": 1, "tasks": 0}
+    assert confirm(alice, first["id"], keep=[0]).status_code == 409
+    assert confirm(alice, upload(alice, data).json()["id"], keep=[0]).json()["added"] == 0
+    assert titles(alice) == ["Dentist"]
+
+
+def test_repeating_event_appears_on_each_date(alice):
+    preview = upload(alice, ics(("Gym", "0600", "0700", "RRULE:FREQ=DAILY;COUNT=3\r\n"))).json()
+    assert len({e["starts_at"] for e in preview["entries"]}) == 3
+
+
+def test_bad_and_large_files_are_refused(alice):
+    assert upload(alice, b"not a calendar").status_code == 400
+    assert upload(alice, b"x" * (5 * 1024 * 1024 + 1)).status_code == 413
+
+
+def test_refresh_is_idempotent_and_removes_deleted(alice, events):
+    for _ in range(2):
+        assert alice.post("/v1/calendar/refresh", headers=APP).status_code == 200
+    assert sorted(titles(alice)) == ["Holiday", "Team meeting"]
+    del events[0]
+    alice.post("/v1/calendar/refresh", headers=APP)
+    assert titles(alice) == ["Holiday"]
+
+
+def test_refresh_keeps_file_events_and_shared_event_appears_once(alice, events):
+    preview = upload(alice, ics(("Dentist", "1100", "1200", ""), ("Team meeting", "0900", "1000", ""))).json()
+    confirm(alice, preview["id"], keep=[0, 1])
+    alice.post("/v1/calendar/refresh", headers=APP)
+    assert sorted(titles(alice)) == ["Dentist", "Holiday", "Team meeting"]
+
+
+def test_revoked_permission_keeps_events_and_asks_to_reconnect(alice, events, monkeypatch):
+    alice.post("/v1/calendar/refresh", headers=APP)
+
+    def revoked(settings, refresh):
+        raise calendar.Revoked
+
+    monkeypatch.setattr(calendar, "access_token", revoked)
+    assert alice.post("/v1/calendar/refresh", headers=APP).status_code == 403
+    state = alice.get("/v1/calendar").json()
+    assert not state["connected"] and len(state["upcoming"]) == 2
+
+
+def test_declined_calendar_cannot_refresh(client, google):
+    google.scope = "openid email profile"
+    google.sign_in(client)
+    assert client.post("/v1/calendar/refresh", headers=APP).status_code == 403
+
+
+def test_entry_without_date_is_rejected(app, alice):
+    app.state.llm.entries = [entry("Networks exam", start="09:00", end="11:00", date="soon")]
+    preview = alice.post("/v1/imports/timetable", data={"kind": "exam", "text": "x"}, headers=APP).json()
+    assert preview["entries"][0]["date"] == ""
+    assert confirm(alice, preview["id"], entries=preview["entries"]).status_code == 422
+    assert titles(alice) == [] and alice.get("/v1/tasks").json() == []
+
+
+def test_exam_creates_task_and_overlaps_are_reported(app, alice):
+    exam = entry("Databases exam", date=str(DAY), start="09:00", end="11:00", group_name="Databases")
+    app.state.llm.entries = [exam, {**exam, "title": "Networks exam", "start": "10:00"}]
+    preview = alice.post("/v1/imports/timetable", data={"kind": "exam", "text": "x"}, headers=APP).json()
+    assert confirm(alice, preview["id"], entries=preview["entries"]).json() == {"added": 2, "tasks": 2}
+    task = alice.get("/v1/tasks").json()[0]
+    assert (task["source"], task["due_at"], task["category"]) == ("exam", str(DAY), "study")
+    assert alice.get("/v1/calendar").json()["clashes"][0].startswith("Databases exam and Networks exam")
+
+
+def test_photo_is_sent_to_the_model_and_classes_repeat(app, alice):
+    app.state.llm.entries = [entry("Databases class", weekday="Tuesday", start="18:00", end="19:00")]
+    photo = {"file": ("t.png", b"\x89PNG....")}
+    preview = alice.post("/v1/imports/timetable", data={"kind": "class"}, files=photo, headers=APP).json()
+    assert app.state.llm.content[1]["type"] == "image"
+    assert confirm(alice, preview["id"], entries=preview["entries"]).status_code == 422
+    until = str(date.today() + timedelta(days=20))
+    assert confirm(alice, preview["id"], entries=preview["entries"], repeat_until=until).json()["added"] == 3
+
+
+def test_another_users_import_is_not_found(app, alice, google):
+    preview = upload(alice, ics(("Dentist", "0900", "1000", ""))).json()
+    bob = TestClient(app, follow_redirects=False)
+    google.who = "bob"
+    google.sign_in(bob)
+    assert confirm(bob, preview["id"], keep=[0]).status_code == 404

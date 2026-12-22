@@ -1,8 +1,9 @@
-import { ListChecks, NotebookPen, Settings as Cog, Sun } from "lucide-react";
+import { CalendarDays, ListChecks, NotebookPen, Settings as Cog, Sun } from "lucide-react";
 import { useEffect, useState } from "react";
 import { fetchMe, type User } from "./api";
 import Icon, { IconGradient } from "./components/Icon";
 import AddNote from "./pages/AddNote";
+import Calendar from "./pages/Calendar";
 import Settings from "./pages/Settings";
 import SignIn from "./pages/SignIn";
 import Tasks from "./pages/Tasks";
@@ -15,6 +16,7 @@ const NAVIGATION = [
   { icon: Sun, label: "Today", path: "#/today" },
   { icon: ListChecks, label: "Tasks", path: "#/tasks" },
   { icon: NotebookPen, label: "Add note", path: "#/add" },
+  { icon: CalendarDays, label: "Calendar", path: "#/calendar" },
   { icon: Cog, label: "Settings", path: "#/settings" },
 ];
 
@@ -83,6 +85,8 @@ export default function App() {
           <AddNote />
         ) : page === "#/tasks" ? (
           <Tasks />
+        ) : page === "#/calendar" ? (
+          <Calendar />
         ) : page === "#/settings" ? (
           <Settings user={user} onSignedOut={() => setState({ status: "ready", user: null })} />
         ) : (

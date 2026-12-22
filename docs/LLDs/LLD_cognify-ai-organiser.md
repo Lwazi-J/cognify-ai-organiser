@@ -23,8 +23,8 @@ cognify-ai-organiser/
 │   │   ├── errors.py          the API error type
 │   │   ├── models.py          request bodies and the model's reply shape
 │   │   ├── llm.py             model client
-│   │   ├── routes/            notes, tasks, plan, profile
-│   │   ├── services/          notes, tasks, plan, profile
+│   │   ├── routes/            notes, tasks, imports, calendar, plan, profile
+│   │   ├── services/          notes, tasks, imports, calendar, commitments, plan, profile
 │   │   └── planner.py         ranking, free time, bedtime, placing (no I/O)
 │   ├── scripts/               run_samples.py
 │   ├── tests/
@@ -34,13 +34,13 @@ cognify-ai-organiser/
 ├── frontend/
 │   ├── src/  (api.ts, App.tsx, pages/, components/)
 │   └── package.json
-├── samples/                   three invented note sets and their results
+├── samples/                   invented notes, results, timetables and a calendar file
 ├── docs/
 ├── .env.example
 └── README.md
 ```
 
-Stories not yet built add `imports` and `questions` routes, and `imports`, `calendar` and `ask` services.
+Stories not yet built add a `questions` route and an `ask` service.
 
 ### 1.2 Settings
 

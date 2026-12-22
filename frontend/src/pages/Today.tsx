@@ -1,6 +1,6 @@
 import { Check, Moon, NotebookPen, Sparkles, TriangleAlert } from "lucide-react";
 import { useEffect, useState } from "react";
-import { changeTask, getPlan, getProfile, type Block, type Plan, type PlanTask, type User } from "../api";
+import { changeTask, getCalendar, getPlan, getProfile, refreshCalendar, type Block, type Plan, type PlanTask, type User } from "../api";
 import Icon from "../components/Icon";
 import ProfileForm from "../components/ProfileForm";
 
@@ -53,6 +53,13 @@ export default function Today({ user }: { user: User }) {
       if (!(await getProfile())) return setNeedsProfile(true);
       setNeedsProfile(false);
       setPlan(await getPlan());
+      // Read Google Calendar again if the last read is over 15 minutes old, then replan.
+      const calendar = await getCalendar();
+      const age = calendar.last_read_at ? Date.now() - Date.parse(calendar.last_read_at) : Infinity;
+      if (calendar.connected && age > 15 * 60_000) {
+        await refreshCalendar();
+        setPlan(await getPlan());
+      }
     } catch (failure) {
       setError((failure as Error).message);
     }
@@ -136,6 +143,12 @@ export default function Today({ user }: { user: User }) {
         </div>
         <Bedtime plan={plan} />
       </section>
+
+      {plan.all_day.length > 0 && (
+        <div className="all-day">
+          {plan.all_day.map((title) => <span key={title}>All day: {title}</span>)}
+        </div>
+      )}
 
       {plan.blocks.length > 0 && (
         <div className="strip" aria-hidden="true">

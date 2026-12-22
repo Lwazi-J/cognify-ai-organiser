@@ -24,7 +24,7 @@ class GeminiClient:
         self.api_key = settings.gemini_api_key
         self.model = settings.llm_model
 
-    def generate_json(self, instructions: str, content: str, schema: dict) -> str:
+    def generate_json(self, instructions: str, content: str | list, schema: dict) -> str:
         """Ask for a reply in the shape of `schema` and return the raw JSON text."""
         if not self.api_key:
             raise LlmError("no API key", not_configured=True)

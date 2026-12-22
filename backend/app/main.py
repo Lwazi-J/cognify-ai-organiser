@@ -15,7 +15,7 @@ from .config import BACKEND_DIR, Settings, load_settings
 from .db import init_db
 from .errors import ApiError
 from .llm import GeminiClient
-from .routes import notes, plan, profile, tasks
+from .routes import calendar, imports, notes, plan, profile, tasks
 
 WEB_DIST = BACKEND_DIR.parent / "frontend" / "dist"
 
@@ -84,6 +84,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(tasks.router)
     app.include_router(profile.router)
     app.include_router(plan.router)
+    app.include_router(calendar.router)
+    app.include_router(imports.router)
 
     if WEB_DIST.is_dir():
         app.mount("/", StaticFiles(directory=WEB_DIST, html=True), name="web")
