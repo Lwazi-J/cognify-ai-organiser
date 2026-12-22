@@ -1,0 +1,22 @@
+# Workflow files kept local
+.claude/logs/
+.claude/snapshots/
+.claude/staging/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Third-party document and archives
+Innoverse_Junior_Developer_Job_Spec.pdf
+*.zip
+
+# Build output and local data
+.venv/
+node_modules/
+dist/
+__pycache__/
+.pytest_cache/
+*.db
+client_secret*.json
