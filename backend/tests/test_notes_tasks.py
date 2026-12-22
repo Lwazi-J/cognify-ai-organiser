@@ -1,0 +1,147 @@
+import json
+
+import pytest
+from fastapi.testclient import TestClient
+
+from app.llm import LlmError
+
+APP = {"X-Cognify": "1"}
+NOTE = "Stand-up: I'll send the client summary by Friday. Lerato will book the room. Slides need updating."
+
+
+def item(title, owner="", owner_phrase="", due_date="", due_phrase=""):
+    return {
+        "title": title, "owner": owner, "owner_phrase": owner_phrase,
+        "due_date": due_date, "due_phrase": due_phrase, "category": "work", "group_name": "",
+    }
+
+
+REPLY = {
+    "title": "Stand-up",
+    "summary": "Actions from the stand-up.",
+    "items": [
+        item("Send the client summary", "Me", "I'll send", "2026-12-25", "by Friday"),
+        item("Book the room", "Lerato", "Lerato will book"),
+        # Neither the owner nor the date below is in the note.
+        item("Update the slides", "Sipho", "Sipho will update", "2026-12-30", "next Wednesday"),
+    ],
+}
+
+
+class FakeModel:
+    def __init__(self):
+        self.replies = [json.dumps(REPLY)]
+
+    def generate_json(self, instructions, content, schema):
+        reply = self.replies.pop(0) if len(self.replies) > 1 else self.replies[0]
+        if isinstance(reply, Exception):
+            raise reply
+        return reply
+
+
+@pytest.fixture
+def model(app):
+    app.state.llm = FakeModel()
+    return app.state.llm
+
+
+@pytest.fixture
+def alice(client, google):
+    google.sign_in(client)
+    return client
+
+
+def add_note(client, text=NOTE):
+    return client.post("/v1/notes", json={"text": text, "written_on": "2026-12-22"}, headers=APP)
+
+
+def confirm(client, note_id, items):
+    return client.post(f"/v1/notes/{note_id}/confirm", json={"items": items}, headers=APP)
+
+
+def keep(entry):
+    return {k: v for k, v in entry.items()}
+
+
+def test_unsupported_date_and_owner_are_cleared(alice, model):
+    items = add_note(alice).json()["items"]
+    assert (items[0]["owner"], items[0]["due_at"], items[0]["due_phrase"]) == ("Me", "2026-12-25", "by Friday")
+    assert (items[1]["owner"], items[1]["is_mine"], items[1]["due_at"]) == ("Lerato", False, None)
+    assert (items[2]["owner"], items[2]["due_at"], items[2]["due_phrase"]) == (None, None, None)
+
+
+def test_only_confirmed_items_become_tasks(alice, model):
+    note = add_note(alice).json()
+    assert alice.get("/v1/tasks").json() == []
+    saved = confirm(alice, note["id"], [keep(note["items"][0])])
+    assert saved.status_code == 201
+    tasks = alice.get("/v1/tasks").json()
+    assert [t["title"] for t in tasks] == ["Send the client summary"]
+    assert (tasks[0]["source"], tasks[0]["note_title"]) == ("note", "Stand-up")
+
+
+def test_confirming_twice_saves_once(alice, model):
+    note = add_note(alice).json()
+    confirm(alice, note["id"], [keep(note["items"][0])])
+    assert confirm(alice, note["id"], [keep(note["items"][0])]).status_code == 409
+    assert len(alice.get("/v1/tasks").json()) == 1
+
+
+def test_failed_extraction_keeps_note_and_can_retry(alice, model):
+    model.replies = [LlmError("quota"), json.dumps(REPLY)]
+    failed = add_note(alice)
+    note_id = failed.json()["error"]["note_id"]
+    assert failed.status_code == 502
+    retried = alice.post(f"/v1/notes/{note_id}/extract", headers=APP)
+    assert retried.status_code == 200 and len(retried.json()["items"]) == 3
+
+
+def test_reply_in_the_wrong_shape_is_retried_once(alice, model):
+    model.replies = ["not json", json.dumps(REPLY)]
+    assert add_note(alice).status_code == 201
+    model.replies = ["not json", "still not json", json.dumps(REPLY)]
+    assert add_note(alice).status_code == 502
+
+
+def test_empty_and_long_notes_are_refused(alice, model):
+    assert add_note(alice, "   ").status_code == 422
+    error = add_note(alice, "word " * 2001).json()["error"]
+    assert error["field"] == "text" and "2,000" in error["message"]
+
+
+def test_typed_task_estimate_and_overdue(alice):
+    task = alice.post(
+        "/v1/tasks", json={"title": " Read chapter 4 ", "category": "study", "due_at": "2020-01-01"}, headers=APP
+    ).json()
+    assert (task["title"], task["source"], task["overdue"], task["estimate_assumed"]) == (
+        "Read chapter 4", "typed", True, True,
+    )
+    url = f"/v1/tasks/{task['id']}"
+    done = alice.patch(url, json={"status": "done", "estimate_hours": 2}, headers=APP).json()
+    assert (done["overdue"], done["estimate_assumed"]) == (False, False)
+    cleared = alice.patch(url, json={"due_at": None}, headers=APP).json()
+    assert cleared["due_at"] is None and cleared["status"] == "done"
+
+
+@pytest.mark.parametrize("body", [
+    {"title": "  ", "category": "work"},
+    {"title": "x", "category": "work", "estimate_hours": 0},
+])
+def test_invalid_tasks_are_refused(alice, body):
+    assert alice.post("/v1/tasks", json=body, headers=APP).status_code == 422
+
+
+def test_writes_need_the_app_header(alice):
+    assert alice.post("/v1/tasks", json={"title": "x", "category": "work"}).status_code == 403
+
+
+def test_another_users_note_and_task_are_not_found(app, alice, google, model):
+    note = add_note(alice).json()
+    task = alice.post("/v1/tasks", json={"title": "x", "category": "work"}, headers=APP).json()
+    bob = TestClient(app, follow_redirects=False)
+    google.who = "bob"
+    google.sign_in(bob)
+    assert bob.get("/v1/tasks").json() == []
+    assert bob.patch(f"/v1/tasks/{task['id']}", json={"status": "done"}, headers=APP).status_code == 404
+    assert confirm(bob, note["id"], []).status_code == 404
+    assert bob.post(f"/v1/notes/{note['id']}/extract", headers=APP).status_code == 404

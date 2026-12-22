@@ -1,0 +1,160 @@
+import { Plus, Sparkles } from "lucide-react";
+import { useState, type FormEvent } from "react";
+import { confirmNote, readNote, retryNote, today, type Candidate, type ReadNote } from "../api";
+import Icon from "../components/Icon";
+
+type Row = Candidate & { keep: boolean; key: number };
+
+let nextKey = 0;
+const toRow = (item: Candidate): Row => ({ ...item, keep: true, key: nextKey++ });
+
+export default function AddNote() {
+  const [text, setText] = useState("");
+  const [writtenOn, setWrittenOn] = useState(today);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [savedNote, setSavedNote] = useState<{ id: number; text: string; writtenOn: string }>();
+  const [note, setNote] = useState<ReadNote>();
+  const [rows, setRows] = useState<Row[]>([]);
+  const [edited, setEdited] = useState(false);
+  const [done, setDone] = useState("");
+
+  async function read(event: FormEvent) {
+    event.preventDefault();
+    setBusy(true);
+    setError("");
+    setDone("");
+    try {
+      // Retry the stored note unless the user has changed the text or date since.
+      const unchanged = savedNote && savedNote.text === text && savedNote.writtenOn === writtenOn;
+      const result = unchanged ? await retryNote(savedNote.id) : await readNote(text, writtenOn);
+      setNote(result);
+      setRows(result.items.map(toRow));
+      setEdited(false);
+    } catch (failure) {
+      const { message, noteId } = failure as { message: string; noteId?: number };
+      if (noteId) setSavedNote({ id: noteId, text, writtenOn });
+      setError(message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function update(key: number, change: Partial<Row>) {
+    setEdited(true);
+    setRows((current) => current.map((row) => (row.key === key ? { ...row, ...change } : row)));
+  }
+
+  function addRow() {
+    setEdited(true);
+    setRows((current) => [
+      ...current,
+      toRow({
+        title: "", owner: "Me", is_mine: true, category: "work", group_name: null,
+        due_at: null, due_phrase: null, priority: "medium", estimate_hours: null,
+      }),
+    ]);
+  }
+
+  function discard() {
+    if (edited && !window.confirm("Discard your changes to these items?")) return;
+    setNote(undefined);
+    setSavedNote(undefined);
+  }
+
+  async function save(event: FormEvent) {
+    event.preventDefault();
+    if (!note) return;
+    setBusy(true);
+    setError("");
+    try {
+      const items = rows.filter((row) => row.keep).map(({ keep, key, ...item }) => item);
+      const tasks = await confirmNote(note.id, items);
+      setNote(undefined);
+      setSavedNote(undefined);
+      setText("");
+      setDone(`Saved ${tasks.length} task${tasks.length === 1 ? "" : "s"}.`);
+    } catch (failure) {
+      setError((failure as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (note) {
+    return (
+      <form onSubmit={save}>
+        <h1>Check before saving</h1>
+        <section className="card">
+          <strong>Summary</strong>
+          <p>{note.summary}</p>
+        </section>
+        {rows.length === 0 && <p>No action items found.</p>}
+        {rows.map((row) => (
+          <fieldset key={row.key} className="card item">
+            <label className="check">
+              <input type="checkbox" checked={row.keep} onChange={(e) => update(row.key, { keep: e.target.checked })} />
+              Keep
+            </label>
+            <label className="wide">
+              Action
+              <input value={row.title} required={row.keep} maxLength={300}
+                onChange={(e) => update(row.key, { title: e.target.value })} />
+            </label>
+            <label>
+              Owner
+              <input value={row.owner ?? ""} placeholder="no owner" maxLength={100}
+                onChange={(e) => update(row.key, { owner: e.target.value || null })} />
+            </label>
+            <label className="check">
+              <input type="checkbox" checked={row.is_mine} onChange={(e) => update(row.key, { is_mine: e.target.checked })} />
+              Mine
+            </label>
+            <label>
+              <span>Due {row.due_phrase && <span className="muted">“{row.due_phrase}”</span>}</span>
+              <input type="date" value={row.due_at ?? ""}
+                onChange={(e) => update(row.key, { due_at: e.target.value || null, due_phrase: null })} />
+            </label>
+            <label>
+              Type
+              <select value={row.category} onChange={(e) => update(row.key, { category: e.target.value as Row["category"] })}>
+                <option value="work">Work</option>
+                <option value="study">Study</option>
+              </select>
+            </label>
+          </fieldset>
+        ))}
+        {error && <p role="alert" className="notice">{error}</p>}
+        <div className="actions">
+          <button type="button" className="ghost" onClick={addRow}><Icon icon={Plus} size={18} />Add item</button>
+          <span className="spacer" />
+          <button type="button" className="ghost" onClick={discard}>Discard</button>
+          <button type="submit" className="primary" disabled={busy}>{busy ? "Saving…" : "Save tasks"}</button>
+        </div>
+      </form>
+    );
+  }
+
+  return (
+    <form onSubmit={read}>
+      <h1>Add a note</h1>
+      {done && <p role="status">{done} <a href="#/tasks">View tasks</a></p>}
+      <label>
+        Written on
+        <input type="date" value={writtenOn} required onChange={(e) => setWrittenOn(e.target.value)} />
+      </label>
+      <label>
+        Meeting notes or a transcript
+        <textarea rows={12} value={text} required onChange={(e) => setText(e.target.value)} />
+      </label>
+      <p className="muted small">
+        Your note is sent to Google’s AI model to be read. On the free tier Google may use it to improve its products.
+      </p>
+      {error && <p role="alert" className="notice">{error}</p>}
+      <button type="submit" className="primary" disabled={busy}>
+        <Sparkles size={18} aria-hidden="true" />
+        {busy ? "Reading your note…" : "Read my note"}
+      </button>
+    </form>
+  );
+}

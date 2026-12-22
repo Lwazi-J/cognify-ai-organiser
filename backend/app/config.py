@@ -18,6 +18,8 @@ class Settings:
     token_key: str
     database_path: str
     base_url: str
+    gemini_api_key: str = ""
+    llm_model: str = "gemini-3.5-flash-lite"
 
     @property
     def redirect_uri(self) -> str:
@@ -52,4 +54,6 @@ def load_settings() -> Settings:
         token_key=token_key,
         database_path=str(database_path),
         base_url=(os.getenv("BASE_URL") or "http://localhost:8000").rstrip("/"),
+        gemini_api_key=os.getenv("GEMINI_API_KEY", ""),
+        llm_model=os.getenv("LLM_MODEL") or "gemini-3.5-flash-lite",
     )

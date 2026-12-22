@@ -1,6 +1,6 @@
 # Project plan 2: Build Cognify
 
-**Status**: paused (phase 2 not started)
+**Status**: paused (phase 3 not started)
 
 ## Basis
 
@@ -19,7 +19,7 @@ Signed-off BRS, screens, HLD and `docs/LLDs/LLD_cognify-ai-organiser.md`. Stack:
 | # | Phase | Stories | Done when | Status |
 |---|---|---|---|---|
 | 1 | Skeleton, database, Google sign-in | 1.5 | You sign in and see your name; another user's records cannot be read in tests | complete |
-| 2 | Paste, review, task list, typed tasks | 1.1, 1.2, 2.1, 2.5 | A pasted note becomes tasks after your review | waiting |
+| 2 | Paste, review, task list, typed tasks | 1.1, 1.2, 2.1, 2.5 | A pasted note becomes tasks after your review | complete |
 | 3 | Profile, planner, Today plan, bedtime, night shift | 3.3, 3.1, 3.2 | Planner tests pass; Today shows ranked tasks with reasons | waiting |
 | 4 | Calendar file, Google Calendar, timetables | 1.6, 1.3, 1.4 | Your calendar events and a photographed timetable appear in the plan | waiting |
 | 5 | Sample notes, README, `.env.example`, run steps | | A fresh copy runs by following the README | waiting |
@@ -39,4 +39,4 @@ Phases 1 to 5 are a complete submission. Phase 6 is built only if you want it; a
 
 ## Open
 
-- Gemini model name: chosen in phase 2 from the current free tier (LLD TBC1).
+- None.

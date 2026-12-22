@@ -12,7 +12,9 @@ import {
 import { useEffect, useState } from "react";
 import { fetchMe, signOut, type User } from "./api";
 import Icon, { IconGradient } from "./components/Icon";
+import AddNote from "./pages/AddNote";
 import SignIn from "./pages/SignIn";
+import Tasks from "./pages/Tasks";
 
 type State = { status: "loading" } | { status: "error" } | { status: "ready"; user: User | null };
 
@@ -20,8 +22,8 @@ type State = { status: "loading" } | { status: "error" } | { status: "ready"; us
 const NAVIGATION = [
   { icon: Sun, label: "Today" },
   { icon: CalendarRange, label: "Week" },
-  { icon: ListChecks, label: "Tasks" },
-  { icon: NotebookPen, label: "Add note" },
+  { icon: ListChecks, label: "Tasks", path: "#/tasks" },
+  { icon: NotebookPen, label: "Add note", path: "#/add" },
   { icon: MessageCircleQuestion, label: "Ask" },
   { icon: CalendarDays, label: "Calendar" },
   { icon: Settings, label: "Settings" },
@@ -30,6 +32,13 @@ const NAVIGATION = [
 export default function App() {
   const [state, setState] = useState<State>({ status: "loading" });
   const [signOutFailed, setSignOutFailed] = useState(false);
+  const [page, setPage] = useState(window.location.hash);
+
+  useEffect(() => {
+    const onChange = () => setPage(window.location.hash);
+    window.addEventListener("hashchange", onChange);
+    return () => window.removeEventListener("hashchange", onChange);
+  }, []);
 
   useEffect(() => {
     fetchMe()
@@ -78,28 +87,43 @@ export default function App() {
         <ul>
           {NAVIGATION.map((item) => (
             <li key={item.label}>
-              <span aria-disabled="true">
-                <Icon icon={item.icon} />
-                {item.label}
-                <small>Soon</small>
-              </span>
+              {item.path ? (
+                <a href={item.path} aria-current={page === item.path ? "page" : undefined}>
+                  <Icon icon={item.icon} />
+                  {item.label}
+                </a>
+              ) : (
+                <span aria-disabled="true">
+                  <Icon icon={item.icon} />
+                  {item.label}
+                  <small>Soon</small>
+                </span>
+              )}
             </li>
           ))}
         </ul>
       </nav>
       <main className="content">
         {signOutFailed && <p role="alert" className="notice">Sign-out did not finish. Try again.</p>}
-        <h1>Welcome, {user.name}</h1>
-        <section className="card row">
-          <Icon icon={ShieldCheck} size={28} />
-          {user.calendar_granted ? (
-            <p>Calendar access: allowed, read only.</p>
-          ) : (
-            <p>
-              Calendar access: not allowed. <a href="/auth/login">Allow access</a>
-            </p>
-          )}
-        </section>
+        {page === "#/add" ? (
+          <AddNote />
+        ) : page === "#/tasks" ? (
+          <Tasks />
+        ) : (
+          <>
+            <h1>Welcome, {user.name}</h1>
+            <section className="card row">
+              <Icon icon={ShieldCheck} size={28} />
+              {user.calendar_granted ? (
+                <p>Calendar access: allowed, read only.</p>
+              ) : (
+                <p>
+                  Calendar access: not allowed. <a href="/auth/login">Allow access</a>
+                </p>
+              )}
+            </section>
+          </>
+        )}
       </main>
     </div>
   );

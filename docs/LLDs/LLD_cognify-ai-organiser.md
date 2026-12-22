@@ -108,7 +108,7 @@ Every table except `users` has `user_id`. Times are stored in UTC and shown in t
 
 ### 3.2 Model contracts
 
-The model is called with a response schema. Its reply is validated with Pydantic; an invalid reply is retried once and then treated as a failure.
+The model is `gemini-3.5-flash-lite` unless `LLM_MODEL` names another. Each request has a 30-second timeout and one retry. It is called through the Interactions API with a response schema and `store=False`. Its reply is validated with Pydantic; an invalid reply is retried once and then treated as a failure.
 
 | # | Call | Input | Output |
 |---|---|---|---|
@@ -352,9 +352,7 @@ The component is stateful. Copy the database file to back it up.
 
 ## 11. TBC (To be confirmed)
 
-| TBC Number | Description | Status | Owner |
-|---|---|---|---|
-| TBC1 | Model name for `LLM_MODEL`, chosen at build time from the current free tier; it must accept images and PDF | **Pending** | Developer |
+None.
 
 ## 12. Definition of Terms
 

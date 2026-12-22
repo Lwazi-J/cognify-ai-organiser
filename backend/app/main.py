@@ -5,6 +5,7 @@ import time
 import uuid
 
 from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.sessions import SessionMiddleware
@@ -13,6 +14,8 @@ from . import auth
 from .config import BACKEND_DIR, Settings, load_settings
 from .db import init_db
 from .errors import ApiError
+from .llm import GeminiClient
+from .routes import notes, tasks
 
 WEB_DIST = BACKEND_DIR.parent / "frontend" / "dist"
 
@@ -28,9 +31,17 @@ def error_response(request: Request, error: ApiError) -> JSONResponse:
                 "message": error.message,
                 "field": error.field,
                 "request_id": request.state.request_id,
+                **error.extra,
             }
         },
     )
+
+
+def invalid_request(request: Request, error: RequestValidationError) -> JSONResponse:
+    first = error.errors()[0]
+    field = ".".join(str(part) for part in first["loc"][1:])
+    message = first["msg"].removeprefix("Value error, ")
+    return error_response(request, ApiError(422, "invalid_field", f"{field}: {message}", field))
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -40,6 +51,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     app = FastAPI(title="Cognify")
     app.state.settings = settings
+    app.state.llm = GeminiClient(settings)
 
     @app.middleware("http")
     async def request_log(request: Request, call_next):
@@ -65,7 +77,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         https_only=settings.base_url.startswith("https://"),
     )
     app.add_exception_handler(ApiError, error_response)
+    app.add_exception_handler(RequestValidationError, invalid_request)
     app.include_router(auth.router)
+    app.include_router(notes.router)
+    app.include_router(tasks.router)
 
     if WEB_DIST.is_dir():
         app.mount("/", StaticFiles(directory=WEB_DIST, html=True), name="web")
