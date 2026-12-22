@@ -1,7 +1,6 @@
 import { Plus } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { addTask, changeTask, listTasks, today, type Task, type TaskFields } from "../api";
-import Icon from "../components/Icon";
 
 const BLANK: TaskFields = {
   title: "", category: "work", group_name: null, due_at: null, priority: "medium", estimate_hours: null,
@@ -30,6 +29,7 @@ export default function Tasks() {
   const [showDone, setShowDone] = useState(false);
   const [editing, setEditing] = useState<{ id?: number; fields: TaskFields }>();
   const [undo, setUndo] = useState<Task>();
+  const [filter, setFilter] = useState<"all" | Task["category"]>("all");
 
   const load = () => listTasks().then(setTasks).catch((failure: Error) => setError(failure.message));
   useEffect(() => { load(); }, []);
@@ -68,20 +68,35 @@ export default function Tasks() {
   const edit = ({ id, title, category, group_name, due_at, priority, estimate_hours }: Task) =>
     setEditing({ id, fields: { title, category, group_name, due_at, priority, estimate_hours } });
 
-  const visible = tasks?.filter((task) => showDone || task.status === "open") ?? [];
+  const visible = tasks?.filter(
+    (task) => (showDone || task.status === "open") && (filter === "all" || task.category === filter),
+  ) ?? [];
 
   return (
     <>
+      <header className="page split">
+        <div>
+          <p className="eyebrow">{tasks ? `${tasks.filter((t) => t.status === "open").length} open` : "Your list"}</p>
+          <h1>Tasks</h1>
+        </div>
+        <button type="button" className="primary" onClick={() => setEditing({ fields: BLANK })}>
+          <Plus size={18} aria-hidden="true" />New task
+        </button>
+      </header>
+
       <div className="actions">
-        <h1>Tasks</h1>
+        <div className="segmented" role="group" aria-label="Filter by type">
+          {(["all", "work", "study"] as const).map((value) => (
+            <button key={value} type="button" aria-pressed={filter === value} onClick={() => setFilter(value)}>
+              {value}
+            </button>
+          ))}
+        </div>
         <span className="spacer" />
         <label className="check">
           <input type="checkbox" checked={showDone} onChange={(e) => setShowDone(e.target.checked)} />
           Show done
         </label>
-        <button type="button" className="ghost" onClick={() => setEditing({ fields: BLANK })}>
-          <Icon icon={Plus} size={18} />Task
-        </button>
       </div>
 
       {error && <p role="alert" className="notice">{error}</p>}
@@ -137,10 +152,10 @@ export default function Tasks() {
         if (group.length === 0) return null;
         return (
           <section key={name}>
-            <h2>{name}</h2>
+            <h3>{name} <span className="count">{group.length}</span></h3>
             <ul className="tasks">
               {group.map((task) => (
-                <li key={task.id} className="card">
+                <li key={task.id} className={`card ${task.category}${task.status === "done" ? " completed" : ""}`}>
                   <input type="checkbox" aria-label={`Done: ${task.title}`} checked={task.status === "done"}
                     onChange={(e) => setStatus(task, e.target.checked ? "done" : "open")} />
                   <div>

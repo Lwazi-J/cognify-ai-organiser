@@ -84,14 +84,17 @@ export default function AddNote() {
   if (note) {
     return (
       <form onSubmit={save}>
-        <h1>Check before saving</h1>
-        <section className="card">
-          <strong>Summary</strong>
+        <header className="page">
+          <p className="eyebrow">Step 2 of 2</p>
+          <h1>Check before saving</h1>
+        </header>
+        <section className="card summary">
+          <p className="label">Summary</p>
           <p>{note.summary}</p>
         </section>
         {rows.length === 0 && <p>No action items found.</p>}
         {rows.map((row) => (
-          <fieldset key={row.key} className="card item">
+          <fieldset key={row.key} className={`card item ${row.category}${row.keep ? "" : " skipped"}`}>
             <label className="check">
               <input type="checkbox" checked={row.keep} onChange={(e) => update(row.key, { keep: e.target.checked })} />
               Keep
@@ -137,15 +140,20 @@ export default function AddNote() {
 
   return (
     <form onSubmit={read}>
-      <h1>Add a note</h1>
-      {done && <p role="status">{done} <a href="#/tasks">View tasks</a></p>}
-      <label>
+      <header className="page">
+        <p className="eyebrow">Step 1 of 2</p>
+        <h1>Drop in your <span className="wordmark">messy notes</span></h1>
+        <p className="muted">Cognify finds the actions, owners and dates. You check them before anything is saved.</p>
+      </header>
+      {done && <p role="status" className="banner good"><span>{done} <a href="#/today">See today</a></span></p>}
+      <div className="card stack">
+      <label className="date">
         Written on
         <input type="date" value={writtenOn} required onChange={(e) => setWrittenOn(e.target.value)} />
       </label>
       <label>
         Meeting notes or a transcript
-        <textarea rows={12} value={text} required onChange={(e) => setText(e.target.value)} />
+        <textarea rows={12} value={text} required placeholder="e.g. Stand-up: I’ll send the client summary by Friday. Lerato will book the room…" onChange={(e) => setText(e.target.value)} />
       </label>
       <p className="muted small">
         Your note is sent to Google’s AI model to be read. On the free tier Google may use it to improve its products.
@@ -155,6 +163,7 @@ export default function AddNote() {
         <Sparkles size={18} aria-hidden="true" />
         {busy ? "Reading your note…" : "Read my note"}
       </button>
+      </div>
     </form>
   );
 }

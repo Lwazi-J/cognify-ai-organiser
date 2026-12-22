@@ -324,9 +324,9 @@ The logo appears large on the sign-in screen and small beside the name in the he
 
 | # | Width | Behaviour |
 |---|---|---|
-| 1 | Up to 640 px | One column; navigation at the bottom with Today, Tasks, Add note and More |
-| 2 | 641 to 1024 px | One wide column; navigation across the top |
-| 3 | Over 1024 px | Navigation at the side; content at most 960 px wide |
+| 1 | Up to 700 px | One column; navigation at the bottom with Today, Tasks, Add note and Settings |
+| 2 | 701 to 1024 px | Navigation at the side; cards stack in one column below 900 px |
+| 3 | Over 1024 px | Navigation at the side; content at most 1040 px wide |
 
 On narrow screens the week shows as a list of days, and each review row becomes a card.
 
@@ -340,3 +340,4 @@ On narrow screens the week shows as a list of days, and each review row becomes 
 | 2026-12-22 | 0.2 | Added the task form and note deletion. | Not committed |
 | 2026-12-22 | 0.3 | Added night-shift sleep and scanned timetables. | Not committed |
 | 2026-12-22 | 0.4 | Adopted the logo, its dark theme and matching icons. | Not committed |
+| 2026-12-22 | 0.5 | Redesigned the layout: side navigation from 701 px, bottom navigation below it, and Today led by a "Do this first" card, a bedtime panel and a timeline. Screens not yet built are left out of the navigation. | Not committed |

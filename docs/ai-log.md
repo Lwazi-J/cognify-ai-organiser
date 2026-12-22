@@ -10,3 +10,5 @@ Notes for the README: what AI did, and where it was wrong.
 | 2026-12-22 | A scripted edit by the AI broke the bold text in two stories | Found on checking the output and fixed |
 | 2026-12-22 | The AI's model client failed on every real request (the connection closed before sending); tests with a stand-in model all passed | Found by testing with the real model; the client is now kept open for the request |
 | 2026-12-22 | The AI picked a model from the documentation that took 151 seconds because it was overloaded | Timed alternatives and switched to one that answered in 4 seconds; limited retries |
+| 2026-12-22 | The AI's first screen design was functional but plain | The owner asked for a redesign around the same logo and colours |
+| 2026-12-22 | The AI's Today plan followed its rules but put forward a work task after work hours and blamed bedtime | Found on a screenshot with demo data; the screen now leads with what can be started and says work tasks are waiting |

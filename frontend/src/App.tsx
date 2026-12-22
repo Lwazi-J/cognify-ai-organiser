@@ -1,41 +1,29 @@
-import {
-  CalendarDays,
-  CalendarRange,
-  ListChecks,
-  LogOut,
-  MessageCircleQuestion,
-  NotebookPen,
-  Settings,
-  ShieldCheck,
-  Sun,
-} from "lucide-react";
+import { ListChecks, NotebookPen, Settings as Cog, Sun } from "lucide-react";
 import { useEffect, useState } from "react";
-import { fetchMe, signOut, type User } from "./api";
+import { fetchMe, type User } from "./api";
 import Icon, { IconGradient } from "./components/Icon";
 import AddNote from "./pages/AddNote";
+import Settings from "./pages/Settings";
 import SignIn from "./pages/SignIn";
 import Tasks from "./pages/Tasks";
+import Today from "./pages/Today";
 
 type State = { status: "loading" } | { status: "error" } | { status: "ready"; user: User | null };
 
-// Screens from the UI/UX specification; each is switched on in the phase that builds it.
+// Screens from the UI/UX specification appear here as they are built.
 const NAVIGATION = [
-  { icon: Sun, label: "Today" },
-  { icon: CalendarRange, label: "Week" },
+  { icon: Sun, label: "Today", path: "#/today" },
   { icon: ListChecks, label: "Tasks", path: "#/tasks" },
   { icon: NotebookPen, label: "Add note", path: "#/add" },
-  { icon: MessageCircleQuestion, label: "Ask" },
-  { icon: CalendarDays, label: "Calendar" },
-  { icon: Settings, label: "Settings" },
+  { icon: Cog, label: "Settings", path: "#/settings" },
 ];
 
 export default function App() {
   const [state, setState] = useState<State>({ status: "loading" });
-  const [signOutFailed, setSignOutFailed] = useState(false);
-  const [page, setPage] = useState(window.location.hash);
+  const [hash, setHash] = useState(window.location.hash);
 
   useEffect(() => {
-    const onChange = () => setPage(window.location.hash);
+    const onChange = () => setHash(window.location.hash);
     window.addEventListener("hashchange", onChange);
     return () => window.removeEventListener("hashchange", onChange);
   }, []);
@@ -64,65 +52,41 @@ export default function App() {
   }
 
   const { user } = state;
-  const handleSignOut = () =>
-    signOut()
-      .then(() => setState({ status: "ready", user: null }))
-      .catch(() => setSignOutFailed(true));
+  const page = NAVIGATION.some((item) => item.path === hash) ? hash : "#/today";
 
   return (
     <div className="shell">
       <IconGradient />
-      <header>
-        <span className="brand">
-          <img src="/logo.png" alt="" width="36" height="36" />
+      <aside>
+        <a className="brand" href="#/today">
+          <img src="/logo.png" alt="" width="52" height="52" />
           <strong className="wordmark">Cognify</strong>
-        </span>
-        <span className="email">{user.email}</span>
-        <button type="button" className="ghost" onClick={handleSignOut}>
-          <Icon icon={LogOut} size={18} />
-          Sign out
-        </button>
-      </header>
-      <nav aria-label="Main">
-        <ul>
+        </a>
+        <nav aria-label="Main">
           {NAVIGATION.map((item) => (
-            <li key={item.label}>
-              {item.path ? (
-                <a href={item.path} aria-current={page === item.path ? "page" : undefined}>
-                  <Icon icon={item.icon} />
-                  {item.label}
-                </a>
-              ) : (
-                <span aria-disabled="true">
-                  <Icon icon={item.icon} />
-                  {item.label}
-                  <small>Soon</small>
-                </span>
-              )}
-            </li>
+            <a key={item.path} href={item.path} aria-current={page === item.path ? "page" : undefined}>
+              <Icon icon={item.icon} />
+              {item.label}
+            </a>
           ))}
-        </ul>
-      </nav>
-      <main className="content">
-        {signOutFailed && <p role="alert" className="notice">Sign-out did not finish. Try again.</p>}
+        </nav>
+        <a className="who" href="#/settings">
+          <span className="avatar" aria-hidden="true">{user.name.charAt(0).toUpperCase()}</span>
+          <span>
+            <strong>{user.name}</strong>
+            <small>{user.email}</small>
+          </span>
+        </a>
+      </aside>
+      <main key={page} className="content">
         {page === "#/add" ? (
           <AddNote />
         ) : page === "#/tasks" ? (
           <Tasks />
+        ) : page === "#/settings" ? (
+          <Settings user={user} onSignedOut={() => setState({ status: "ready", user: null })} />
         ) : (
-          <>
-            <h1>Welcome, {user.name}</h1>
-            <section className="card row">
-              <Icon icon={ShieldCheck} size={28} />
-              {user.calendar_granted ? (
-                <p>Calendar access: allowed, read only.</p>
-              ) : (
-                <p>
-                  Calendar access: not allowed. <a href="/auth/login">Allow access</a>
-                </p>
-              )}
-            </section>
-          </>
+          <Today user={user} />
         )}
       </main>
     </div>

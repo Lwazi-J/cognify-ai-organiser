@@ -144,6 +144,8 @@ Server checks:
 
 **Placing.** In rank order, each task takes the earliest free time before its due time; an overdue task may take any time. A task may be split across intervals. `estimate_hours` empty counts as 1 and is labelled. A task with hours left over is listed as not fitting.
 
+The getting-ready time before a shift, and the travel time after a night shift, are not offered as free time. Work time includes a night shift that falls inside the plan. A work task with no work time before the next sleep is marked as waiting for work hours. The screen puts forward the task that can be started soonest and lists the rest in rank order.
+
 The Today plan covers from now, or from waking, to the next sleep. The week plan covers today to Sunday; earlier days of the week show commitments only.
 
 ### 3.4 API details

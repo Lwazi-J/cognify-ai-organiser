@@ -15,7 +15,7 @@ from .config import BACKEND_DIR, Settings, load_settings
 from .db import init_db
 from .errors import ApiError
 from .llm import GeminiClient
-from .routes import notes, tasks
+from .routes import notes, plan, profile, tasks
 
 WEB_DIST = BACKEND_DIR.parent / "frontend" / "dist"
 
@@ -40,8 +40,9 @@ def error_response(request: Request, error: ApiError) -> JSONResponse:
 def invalid_request(request: Request, error: RequestValidationError) -> JSONResponse:
     first = error.errors()[0]
     field = ".".join(str(part) for part in first["loc"][1:])
+    prefix = f"{field}: " if field else ""
     message = first["msg"].removeprefix("Value error, ")
-    return error_response(request, ApiError(422, "invalid_field", f"{field}: {message}", field))
+    return error_response(request, ApiError(422, "invalid_field", f"{prefix}{message}", field or None))
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -81,6 +82,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(auth.router)
     app.include_router(notes.router)
     app.include_router(tasks.router)
+    app.include_router(profile.router)
+    app.include_router(plan.router)
 
     if WEB_DIST.is_dir():
         app.mount("/", StaticFiles(directory=WEB_DIST, html=True), name="web")

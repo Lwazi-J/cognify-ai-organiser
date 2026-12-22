@@ -20,18 +20,24 @@ export default function SignIn() {
 
   return (
     <main className="login">
-      <section className="card">
-        <img className="logo" src="/logo.png" alt="" width="136" height="136" />
-        <h1 className="wordmark">Cognify</h1>
-        <p className="muted">Know what to do first, and when to stop.</p>
+      <section className="pitch">
+        <img src="/logo.png" alt="" width="150" height="150" />
+        <h1>
+          Know what to do first.
+          <span className="wordmark"> And when to stop.</span>
+        </h1>
         <ul className="features">
           {FEATURES.map((feature) => (
             <li key={feature.text}>
-              <Icon icon={feature.icon} />
+              <span className="badge"><Icon icon={feature.icon} size={24} /></span>
               <span>{feature.text}</span>
             </li>
           ))}
         </ul>
+      </section>
+      <section className="card signin">
+        <h2 className="wordmark">Cognify</h2>
+        <p className="muted">Sign in to plan your day.</p>
         {message && <p role="alert" className="notice">{message}</p>}
         <a className="google-button" href="/auth/login">
           <GoogleMark />
