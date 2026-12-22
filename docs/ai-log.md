@@ -12,3 +12,4 @@ Notes for the README: what AI did, and where it was wrong.
 | 2026-12-22 | The AI picked a model from the documentation that took 151 seconds because it was overloaded | Timed alternatives and switched to one that answered in 4 seconds; limited retries |
 | 2026-12-22 | The AI's first screen design was functional but plain | The owner asked for a redesign around the same logo and colours |
 | 2026-12-22 | The AI's Today plan followed its rules but put forward a work task after work hours and blamed bedtime | Found on a screenshot with demo data; the screen now leads with what can be started and says work tasks are waiting |
+| 2026-12-22 | The AI's owner check removed a correct owner from a transcript ("Priya: ... I'll review it"), so another person's task became the user's | Found by running the sample notes through the real model; the check now reads speaker labels, with a test |

@@ -1,6 +1,6 @@
 """Load what the planner needs and convert stored times to the user's time zone."""
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from zoneinfo import ZoneInfo
 
 from .. import planner
@@ -13,7 +13,7 @@ from . import tasks
 def _local(value: str, zone: ZoneInfo) -> datetime:
     moment = datetime.fromisoformat(value)
     if moment.tzinfo is None:
-        moment = moment.replace(tzinfo=timezone.utc)
+        moment = moment.replace(tzinfo=UTC)
     return moment.astimezone(zone).replace(tzinfo=None)
 
 

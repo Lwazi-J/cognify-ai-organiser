@@ -22,7 +22,7 @@ Signed-off BRS, screens, HLD and `docs/LLDs/LLD_cognify-ai-organiser.md`. Stack:
 | 2 | Paste, review, task list, typed tasks | 1.1, 1.2, 2.1, 2.5 | A pasted note becomes tasks after your review | complete |
 | 3 | Profile, planner, Today plan, bedtime, night shift | 3.3, 3.1, 3.2 | Planner tests pass; Today shows ranked tasks with reasons | complete |
 | 4 | Calendar file, Google Calendar, timetables | 1.6, 1.3, 1.4 | Your calendar events and a photographed timetable appear in the plan | waiting |
-| 5 | Sample notes, README, `.env.example`, run steps | | A fresh copy runs by following the README | waiting |
+| 5 | Sample notes, README, `.env.example`, run steps | | A fresh copy runs by following the README | complete |
 | 6 | Groups, source note, delete note, week view, questions | 2.2, 2.3, 2.6, 3.4, 2.4 | Tests pass and you have tried each one | waiting |
 
 Phases 1 to 5 are a complete submission. Phase 6 is built only if you want it; anything left out is listed in the README.

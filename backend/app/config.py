@@ -35,9 +35,7 @@ def load_settings() -> Settings:
     session_secret = os.getenv("SESSION_SECRET", "")
     token_key = os.getenv("TOKEN_KEY", "")
     if not session_secret or not token_key:
-        raise RuntimeError(
-            "SESSION_SECRET and TOKEN_KEY are missing. Run: python -m app.setup_env"
-        )
+        raise RuntimeError("SESSION_SECRET and TOKEN_KEY are missing. Run: python -m app.setup_env")
     try:
         Fernet(token_key)
     except ValueError as error:

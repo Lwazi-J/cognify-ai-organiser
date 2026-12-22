@@ -4,6 +4,8 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.llm import LlmError
+from app.models import Extraction
+from app.services.notes import check_items
 
 APP = {"X-Cognify": "1"}
 NOTE = "Stand-up: I'll send the client summary by Friday. Lerato will book the room. Slides need updating."
@@ -11,8 +13,13 @@ NOTE = "Stand-up: I'll send the client summary by Friday. Lerato will book the r
 
 def item(title, owner="", owner_phrase="", due_date="", due_phrase=""):
     return {
-        "title": title, "owner": owner, "owner_phrase": owner_phrase,
-        "due_date": due_date, "due_phrase": due_phrase, "category": "work", "group_name": "",
+        "title": title,
+        "owner": owner,
+        "owner_phrase": owner_phrase,
+        "due_date": due_date,
+        "due_phrase": due_phrase,
+        "category": "work",
+        "group_name": "",
     }
 
 
@@ -65,9 +72,31 @@ def keep(entry):
 
 def test_unsupported_date_and_owner_are_cleared(alice, model):
     items = add_note(alice).json()["items"]
-    assert (items[0]["owner"], items[0]["due_at"], items[0]["due_phrase"]) == ("Me", "2026-12-25", "by Friday")
+    assert (items[0]["owner"], items[0]["due_at"], items[0]["due_phrase"]) == (
+        "Me",
+        "2026-12-25",
+        "by Friday",
+    )
     assert (items[1]["owner"], items[1]["is_mine"], items[1]["due_at"]) == ("Lerato", False, None)
     assert (items[2]["owner"], items[2]["due_at"], items[2]["due_phrase"]) == (None, None, None)
+
+
+def test_speaker_label_names_the_owner():
+    note = "[00:01] Priya: the contract expires, I'll review it.\nMe: I can do the onboarding doc."
+    reply = Extraction.model_validate(
+        {
+            "title": "t",
+            "summary": "s",
+            "items": [
+                item("Review the contract", "Priya", "I'll review it"),
+                item("Claimed as mine", "Me", "I'll review it"),
+                item("Ambiguous", "Priya", "I"),
+                item("Onboarding doc", "Me", "I can do"),
+            ],
+        }
+    )
+    owners = [(i["owner"], i["is_mine"]) for i in check_items(reply, note, "Demo User")]
+    assert owners == [("Priya", False), (None, True), (None, True), ("Me", True)]
 
 
 def test_only_confirmed_items_become_tasks(alice, model):
@@ -111,10 +140,15 @@ def test_empty_and_long_notes_are_refused(alice, model):
 
 def test_typed_task_estimate_and_overdue(alice):
     task = alice.post(
-        "/v1/tasks", json={"title": " Read chapter 4 ", "category": "study", "due_at": "2020-01-01"}, headers=APP
+        "/v1/tasks",
+        json={"title": " Read chapter 4 ", "category": "study", "due_at": "2020-01-01"},
+        headers=APP,
     ).json()
     assert (task["title"], task["source"], task["overdue"], task["estimate_assumed"]) == (
-        "Read chapter 4", "typed", True, True,
+        "Read chapter 4",
+        "typed",
+        True,
+        True,
     )
     url = f"/v1/tasks/{task['id']}"
     done = alice.patch(url, json={"status": "done", "estimate_hours": 2}, headers=APP).json()
@@ -123,10 +157,13 @@ def test_typed_task_estimate_and_overdue(alice):
     assert cleared["due_at"] is None and cleared["status"] == "done"
 
 
-@pytest.mark.parametrize("body", [
-    {"title": "  ", "category": "work"},
-    {"title": "x", "category": "work", "estimate_hours": 0},
-])
+@pytest.mark.parametrize(
+    "body",
+    [
+        {"title": "  ", "category": "work"},
+        {"title": "x", "category": "work", "estimate_hours": 0},
+    ],
+)
 def test_invalid_tasks_are_refused(alice, body):
     assert alice.post("/v1/tasks", json=body, headers=APP).status_code == 422
 

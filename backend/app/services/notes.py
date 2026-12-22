@@ -22,6 +22,8 @@ For each item:
 - title: the action, starting with a verb
 - owner: who must do it. Use "Me" when the writer says they will do it. Empty if not stated.
 - owner_phrase: the exact words from the note that show the owner. Empty if not stated.
+  When someone says they will do it, quote enough of their sentence to be found only once,
+  such as "I'll review it", not just "I".
 - due_date: YYYY-MM-DD, working relative dates out from the date the note was written. Empty if not stated.
 - due_phrase: the exact words from the note that give the date. Empty if not stated.
 - category: "work" or "study"
@@ -43,6 +45,16 @@ def _quoted(phrase: str, note: str) -> bool:
     return re.search(rf"(?<!\w){re.escape(phrase)}(?!\w)", _normalise(note)) is not None
 
 
+# "Name: words" or "[00:01] Name: words", as transcripts and chats are written.
+SPEAKER = re.compile(r"^\s*(?:\[[^\]]*\]\s*)?([^\W\d_][\w .'-]{0,30}):\s")
+
+
+def _speakers(phrase: str, note: str) -> set[str]:
+    """Who said the lines that contain the phrase."""
+    labels = (SPEAKER.match(line) for line in note.splitlines() if _quoted(phrase, line))
+    return {_normalise(label.group(1)) for label in labels if label}
+
+
 def check_items(extraction: Extraction, note: str, user_name: str) -> list[dict]:
     """Clear any owner or date that the note's own words do not support."""
     my_names = {"me", _normalise(user_name), _normalise(user_name).split(" ")[0]}
@@ -53,10 +65,20 @@ def check_items(extraction: Extraction, note: str, user_name: str) -> list[dict]
         owner = item.owner.strip() or None
         if owner and not _quoted(item.owner_phrase, note):
             owner = None
-        elif owner and _normalise(owner) == "me":
-            owner = "Me" if FIRST_PERSON.search(_normalise(item.owner_phrase)) else None
-        elif owner and not _quoted(owner, item.owner_phrase):
-            owner = None
+        elif owner:
+            first_person = FIRST_PERSON.search(_normalise(item.owner_phrase))
+            speakers = _speakers(item.owner_phrase, note)
+            if _normalise(owner) == "me":
+                # Where the note marks the user's own lines, "I" in another speaker's line is
+                # not the user. A lone "Heading:" does not make a note a transcript.
+                labels = (SPEAKER.match(line) for line in note.splitlines())
+                marks_me = any(m and _normalise(m.group(1)) in my_names for m in labels)
+                theirs = marks_me and speakers and not speakers & my_names
+                owner = "Me" if first_person and not theirs else None
+            elif not _quoted(owner, item.owner_phrase):
+                # The name is the speaker label, and only that speaker used these words.
+                if not (first_person and speakers == {_normalise(owner)}):
+                    owner = None
 
         due_at, due_phrase = None, None
         if _quoted(item.due_phrase, note):
@@ -83,9 +105,7 @@ def check_items(extraction: Extraction, note: str, user_name: str) -> list[dict]
 
 
 def _own_note(db, user_id: int, note_id: int):
-    row = db.execute(
-        "SELECT * FROM notes WHERE id = ? AND user_id = ?", (note_id, user_id)
-    ).fetchone()
+    row = db.execute("SELECT * FROM notes WHERE id = ? AND user_id = ?", (note_id, user_id)).fetchone()
     if not row:
         raise ApiError(404, "not_found", "That note does not exist.")
     return row
@@ -109,7 +129,7 @@ def extract(path: str, llm, user: dict, note_id: int) -> dict:
     written = date.fromisoformat(note["written_on"])
     content = f"Date written: {written.isoformat()} ({written:%A})\nNote:\n{note['text']}"
     try:
-        extraction = _ask(llm, content)
+        extraction = ask(llm, content)
     except LlmError as failure:
         with connect(path) as db:
             db.execute("UPDATE notes SET status = 'failed' WHERE id = ?", (note_id,))
@@ -131,7 +151,7 @@ def extract(path: str, llm, user: dict, note_id: int) -> dict:
     return {"id": note_id, "title": title, "summary": summary, "items": items}
 
 
-def _ask(llm, content: str) -> Extraction:
+def ask(llm, content: str) -> Extraction:
     """Call the model; a reply in the wrong shape is retried once."""
     for _ in range(2):
         reply = llm.generate_json(INSTRUCTIONS, content, Extraction.model_json_schema())
@@ -153,8 +173,5 @@ def confirm(path: str, user_id: int, note_id: int, confirmation: Confirmation) -
         ).rowcount
         if not changed:
             raise ApiError(409, "not_ready", "These items are already saved or were never read.")
-        ids = [
-            tasks.insert(db, user_id, item, source="note", note_id=note_id)
-            for item in confirmation.items
-        ]
+        ids = [tasks.insert(db, user_id, item, source="note", note_id=note_id) for item in confirmation.items]
         return [tasks.get(db, user_id, task_id) for task_id in ids]

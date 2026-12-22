@@ -10,21 +10,41 @@ MONDAY_EVENING = datetime(2027, 1, 11, 18, 0)
 
 def profile(kind="student", **changes):
     return {
-        "kind": kind, "work_days": [0, 1, 2, 3, 4], "work_start": "08:00", "work_end": "16:30",
-        "sleep_hours": 8, "ready_hours": 1, "travel_hours": 1, **changes,
+        "kind": kind,
+        "work_days": [0, 1, 2, 3, 4],
+        "work_start": "08:00",
+        "work_end": "16:30",
+        "sleep_hours": 8,
+        "ready_hours": 1,
+        "travel_hours": 1,
+        **changes,
     }
 
 
 def task(id, due=None, priority="medium", category="study", hours=None, group=None):
     return {
-        "id": id, "title": f"task {id}", "status": "open", "is_mine": True, "category": category,
-        "due_at": due, "priority": priority, "estimate_hours": hours, "group_name": group,
+        "id": id,
+        "title": f"task {id}",
+        "status": "open",
+        "is_mine": True,
+        "category": category,
+        "due_at": due,
+        "priority": priority,
+        "estimate_hours": hours,
+        "group_name": group,
         "created_at": "2027-01-01",
     }
 
 
 def event(start, end, title="class", kind="class", group=None):
-    return {"title": title, "kind": kind, "group_name": group, "all_day": 0, "starts_at": start, "ends_at": end}
+    return {
+        "title": title,
+        "kind": kind,
+        "group_name": group,
+        "all_day": 0,
+        "starts_at": start,
+        "ends_at": end,
+    }
 
 
 def ids(result):
@@ -32,14 +52,23 @@ def ids(result):
 
 
 def test_overdue_ranks_first():
-    result = plan([task(1, "2027-01-11"), task(2, "2027-01-10"), task(3), task(4, "2027-01-12")], [], profile(), MONDAY_EVENING)
+    result = plan(
+        [task(1, "2027-01-11"), task(2, "2027-01-10"), task(3), task(4, "2027-01-12")],
+        [],
+        profile(),
+        MONDAY_EVENING,
+    )
     assert ids(result) == [2, 1, 4, 3]
     assert result["tasks"][0]["reason"] == "Overdue by 1 day"
 
 
 def test_order_is_stable():
     tasks = [task(3, "2027-01-20"), task(1, "2027-01-20"), task(2, "2027-01-20", "high")]
-    assert ids(plan(tasks, [], profile(), MONDAY_EVENING)) == ids(plan(tasks[::-1], [], profile(), MONDAY_EVENING)) == [2, 1, 3]
+    assert (
+        ids(plan(tasks, [], profile(), MONDAY_EVENING))
+        == ids(plan(tasks[::-1], [], profile(), MONDAY_EVENING))
+        == [2, 1, 3]
+    )
 
 
 def test_exam_in_same_group_moves_task_up():
@@ -66,7 +95,12 @@ def test_sleep_target_moves_bedtime():
 
 def test_night_shift_sleeps_on_arrival_home():
     night = profile("employee", work_start="22:00", work_end="06:00")
-    result = plan([], [event(datetime(2027, 1, 12, 9), datetime(2027, 1, 12, 10), "Bank")], night, datetime(2027, 1, 12, 6, 30))
+    result = plan(
+        [],
+        [event(datetime(2027, 1, 12, 9), datetime(2027, 1, 12, 10), "Bank")],
+        night,
+        datetime(2027, 1, 12, 6, 30),
+    )
     assert (result["bed"], result["wake"]) == (datetime(2027, 1, 12, 7), datetime(2027, 1, 12, 15))
     assert result["night_shift"] and result["clashes"] == ["Bank"]
 
@@ -90,7 +124,9 @@ def test_work_task_after_hours_waits_for_work_time():
 
 
 def test_unplaced_tasks_are_listed_and_bedtime_holds():
-    result = plan([task(1, "2027-01-11", hours=4), task(2, "2027-01-11", hours=2)], [], profile(), MONDAY_EVENING)
+    result = plan(
+        [task(1, "2027-01-11", hours=4), task(2, "2027-01-11", hours=2)], [], profile(), MONDAY_EVENING
+    )
     assert [(t["fits"], t["hours_left_over"]) for t in result["tasks"]] == [(True, 0), (False, 1)]
     assert max(b["end"] for b in result["blocks"]) <= result["bed"]
 
@@ -112,7 +148,11 @@ def test_profile_and_plan_api(app, client, google):
     assert client.get("/v1/plan/today").status_code == 409
     bad = client.put("/v1/profile", json={"kind": "both"}, headers=APP)
     assert bad.status_code == 422 and "working days" in bad.json()["error"]["message"]
-    saved = client.put("/v1/profile", json={"kind": "student", "timezone": "Africa/Johannesburg", "work_days": [1]}, headers=APP)
+    saved = client.put(
+        "/v1/profile",
+        json={"kind": "student", "timezone": "Africa/Johannesburg", "work_days": [1]},
+        headers=APP,
+    )
     assert saved.json()["work_days"] == [] and saved.json()["sleep_hours"] == 8
     client.post("/v1/tasks", json={"title": "x", "category": "study"}, headers=APP)
     assert client.get("/v1/plan/today").json()["tasks"][0]["reason"] == "No due date"

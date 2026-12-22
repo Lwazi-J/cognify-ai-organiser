@@ -59,9 +59,7 @@ def save_sign_in(settings: Settings, claims: dict, tokens: dict) -> int:
     granted = CALENDAR_SCOPE in tokens.get("scope", "").split()
     refresh_token = tokens.get("refresh_token")
     encrypted = (
-        Fernet(settings.token_key).encrypt(refresh_token.encode())
-        if granted and refresh_token
-        else None
+        Fernet(settings.token_key).encrypt(refresh_token.encode()) if granted and refresh_token else None
     )
     with connect(settings.database_path) as db:
         user_id = db.execute(
@@ -131,9 +129,7 @@ def login(request: Request) -> RedirectResponse:
 
 
 @router.get("/auth/callback")
-def callback(
-    request: Request, code: str = "", state: str = "", error: str = ""
-) -> RedirectResponse:
+def callback(request: Request, code: str = "", state: str = "", error: str = "") -> RedirectResponse:
     settings: Settings = request.app.state.settings
     pending = request.session.pop("oauth", None)
     if error:

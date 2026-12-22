@@ -37,14 +37,17 @@ def _sleeps(profile: dict, commitments: list, shifts: list, today: date) -> list
     sleeps = []
     for offset in range(-1, 4):
         morning = today + timedelta(days=offset)
-        night_end = next(
-            (end for start, end in shifts if start.date() < end.date() == morning), None
-        )
+        night_end = next((end for start, end in shifts if start.date() < end.date() == morning), None)
         if night_end:
             bed = night_end + profile["travel_hours"] * HOUR
             sleeps.append(
-                {"bed": bed, "wake": bed + profile["sleep_hours"] * HOUR,
-                 "default": False, "night": True, "first": None}
+                {
+                    "bed": bed,
+                    "wake": bed + profile["sleep_hours"] * HOUR,
+                    "default": False,
+                    "night": True,
+                    "first": None,
+                }
             )
             continue
         first = min((s for s in starts if s[0].date() == morning), default=None)
@@ -52,9 +55,13 @@ def _sleeps(profile: dict, commitments: list, shifts: list, today: date) -> list
         if first:
             wake = min(wake, first[0] - profile["ready_hours"] * HOUR)
         sleeps.append(
-            {"bed": wake - profile["sleep_hours"] * HOUR, "wake": wake,
-             "default": first is None, "night": False,
-             "first": {"title": first[1], "at": first[0]} if first else None}
+            {
+                "bed": wake - profile["sleep_hours"] * HOUR,
+                "wake": wake,
+                "default": first is None,
+                "night": False,
+                "first": {"title": first[1], "at": first[0]} if first else None,
+            }
         )
     return sorted(sleeps, key=lambda s: s["bed"])
 
@@ -106,8 +113,14 @@ def rank(tasks: list, now: datetime, commitments: list) -> list[dict]:
             reason += " · high priority"
         ranked.append({**task, "band": band, "reason": reason})
     ranked.sort(
-        key=lambda t: (t["band"], PRIORITY[t["priority"]], t["due_at"] is None,
-                       t["due_at"] or "", t["created_at"], t["id"])
+        key=lambda t: (
+            t["band"],
+            PRIORITY[t["priority"]],
+            t["due_at"] is None,
+            t["due_at"] or "",
+            t["created_at"],
+            t["id"],
+        )
     )
     return ranked
 
@@ -163,24 +176,27 @@ def plan(tasks: list, commitments: list, profile: dict, now: datetime) -> dict:
         task["waits_for_work"] = bool(needed) and pool == "work" and not hours["work"]
         task["hours_left_over"] = round(needed / HOUR, 2)
         blocks += [
-            {"start": a, "end": b, "kind": "task", "title": task["title"],
-             "category": task["category"], "task_id": task["id"]}
+            {
+                "start": a,
+                "end": b,
+                "kind": "task",
+                "title": task["title"],
+                "category": task["category"],
+                "task_id": task["id"],
+            }
             for a, b in used
         ]
 
     day_end = max(end, datetime.combine(today, time()) + timedelta(days=1))
     fixed = [
         {"start": c["starts_at"], "end": c["ends_at"], "kind": c["kind"], "title": c["title"]}
-        for c in timed if c["ends_at"] > now and c["starts_at"] < day_end
+        for c in timed
+        if c["ends_at"] > now and c["starts_at"] < day_end
     ]
     fixed += [
-        {"start": a, "end": b, "kind": "work", "title": "Work"}
-        for a, b in shifts if b > now and a < day_end
+        {"start": a, "end": b, "kind": "work", "title": "Work"} for a, b in shifts if b > now and a < day_end
     ]
-    clashes = [
-        c["title"] for c in timed
-        if c["starts_at"] < sleep["wake"] and c["ends_at"] > sleep["bed"]
-    ]
+    clashes = [c["title"] for c in timed if c["starts_at"] < sleep["wake"] and c["ends_at"] > sleep["bed"]]
     return {
         "now": now,
         "bed": sleep["bed"],

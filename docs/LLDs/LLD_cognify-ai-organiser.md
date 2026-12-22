@@ -12,26 +12,35 @@ This document is the reference for implementing Cognify in the `cognify-ai-organ
 
 ```
 cognify-ai-organiser/
+├── .github/workflows/ci.yml   lint, tests and web build
 ├── backend/
 │   ├── app/
 │   │   ├── main.py            app, request ID, errors, serves the built web app
 │   │   ├── config.py          settings from environment variables
+│   │   ├── setup_env.py       creates .env with fresh secrets
 │   │   ├── db.py              connection and schema
 │   │   ├── auth.py            Google sign-in, session, current user
+│   │   ├── errors.py          the API error type
+│   │   ├── models.py          request bodies and the model's reply shape
 │   │   ├── llm.py             model client
-│   │   ├── routes/            notes, tasks, imports, plan, profile, questions
-│   │   ├── services/          notes, tasks, imports, calendar, ask
+│   │   ├── routes/            notes, tasks, plan, profile
+│   │   ├── services/          notes, tasks, plan, profile
 │   │   └── planner.py         ranking, free time, bedtime, placing (no I/O)
+│   ├── scripts/               run_samples.py
 │   ├── tests/
-│   └── requirements.txt
+│   ├── pyproject.toml         lint and test settings
+│   ├── requirements.txt
+│   └── requirements-dev.txt
 ├── frontend/
 │   ├── src/  (api.ts, App.tsx, pages/, components/)
 │   └── package.json
-├── samples/                   three or more invented note sets, a timetable, a calendar file
+├── samples/                   three invented note sets and their results
 ├── docs/
 ├── .env.example
 └── README.md
 ```
+
+Stories not yet built add `imports` and `questions` routes, and `imports`, `calendar` and `ask` services.
 
 ### 1.2 Settings
 
@@ -118,7 +127,7 @@ The model is `gemini-3.5-flash-lite` unless `LLM_MODEL` names another. Each requ
 
 Server checks:
 
-1. `due_date` is kept only if `due_phrase` occurs in the note; `owner` only if `owner_phrase` occurs in it. First-person wording maps to "Me".
+1. `due_date` is kept only if `due_phrase` occurs in the note; `owner` only if `owner_phrase` occurs in it. First-person wording maps to "Me". In a transcript, a first-person quote said by exactly one named speaker gives that speaker as the owner.
 2. `is_mine` is true when the owner is "Me" or the user's name. An item with no owner is offered as the user's own and can be unticked.
 3. A timetable entry lacking a date or weekday, or a time, is flagged and cannot be confirmed until filled.
 4. A weekly class entry is expanded until the "repeat until" date the user gives.

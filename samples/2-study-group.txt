@@ -1,0 +1,8 @@
+Database group chat
+Aisha: assignment 2 is due 8 January, ERD + the SQL scripts
+Me: ok I'll draw the ERD by sunday
+Ben: I can write the queries but not before next week
+Aisha: don't forget the networking quiz on thursday, everyone read chapter 5
+Me: who's submitting?
+Aisha: me, I'll upload it the day before it's due
+Ben: library room is booked already so ignore that
