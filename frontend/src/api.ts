@@ -13,6 +13,7 @@ export type TaskFields = {
 
 export type Task = TaskFields & {
   id: number;
+  note_id: number | null;
   owner: string | null;
   is_mine: boolean;
   status: "open" | "done";
@@ -62,6 +63,19 @@ export type Plan = {
   clashes: string[];
   all_day: string[];
 };
+
+export type WeekDay = {
+  date: string;
+  past: boolean;
+  all_day: string[];
+  blocks: Block[];
+  free_hours: number;
+  bed: string | null;
+};
+export type Week = { days: WeekDay[]; unplaced: PlanTask[] };
+export type NoteSummary = { id: number; title: string; written_on: string; summary: string };
+export type Note = NoteSummary & { text: string };
+export type Answer = { found: boolean; answer: string; sources: Omit<NoteSummary, "summary">[] };
 
 export type CalendarEntry = { title: string; starts_at: string; ends_at: string; all_day: boolean };
 export type CalendarState = {
@@ -148,6 +162,14 @@ export const confirmImport = (
   id: number,
   body: { keep?: number[]; entries?: TimetableEntry[]; repeat_until?: string | null },
 ) => send<{ added: number; tasks: number }>("POST", `/v1/imports/${id}/confirm`, body);
+
+export const getWeek = () => send<Week>("GET", "/v1/plan/week");
+export const listNotes = () => send<NoteSummary[]>("GET", "/v1/notes");
+export const getNote = (id: number) => send<Note>("GET", `/v1/notes/${id}`);
+export const deleteNote = (id: number) => send<void>("DELETE", `/v1/notes/${id}`);
+export const askNotes = (question: string) => send<Answer>("POST", "/v1/questions", { question });
+export const renameGroup = (old: string, name: string) =>
+  send<{ moved: number }>("POST", "/v1/tasks/rename-group", { old, new: name });
 
 /** Today's date as YYYY-MM-DD in the user's own time zone. */
 export function today(): string {

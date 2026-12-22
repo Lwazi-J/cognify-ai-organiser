@@ -175,3 +175,29 @@ def confirm(path: str, user_id: int, note_id: int, confirmation: Confirmation) -
             raise ApiError(409, "not_ready", "These items are already saved or were never read.")
         ids = [tasks.insert(db, user_id, item, source="note", note_id=note_id) for item in confirmation.items]
         return [tasks.get(db, user_id, task_id) for task_id in ids]
+
+
+def list_all(path: str, user_id: int) -> list[dict]:
+    with connect(path) as db:
+        rows = db.execute(
+            """SELECT id, title, written_on, summary FROM notes
+               WHERE user_id = ? ORDER BY written_on DESC, id DESC""",
+            (user_id,),
+        ).fetchall()
+    return [dict(row) for row in rows]
+
+
+def get(path: str, user_id: int, note_id: int) -> dict:
+    """The original text, exactly as pasted, with its summary."""
+    with connect(path) as db:
+        note = _own_note(db, user_id, note_id)
+    return {key: note[key] for key in ("id", "title", "written_on", "summary", "text")}
+
+
+def delete(path: str, user_id: int, note_id: int) -> None:
+    """Remove the note and its summary. Its tasks stay, without a source."""
+    with connect(path) as db:
+        _own_note(db, user_id, note_id)
+        # Overwrite the freed space, so the text does not linger in the database file.
+        db.execute("PRAGMA secure_delete = ON")
+        db.execute("DELETE FROM notes WHERE id = ? AND user_id = ?", (note_id, user_id))

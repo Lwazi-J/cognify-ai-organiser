@@ -14,12 +14,12 @@ def _at(day: date, clock: str) -> datetime:
     return datetime.combine(day, time.fromisoformat(clock))
 
 
-def _shifts(profile: dict, today: date) -> list[tuple[datetime, datetime]]:
-    """Working hours from yesterday to three days ahead. A shift may cross midnight."""
+def _shifts(profile: dict, today: date, ahead: int = 3) -> list[tuple[datetime, datetime]]:
+    """Working hours from two days back to `ahead` days on. A shift may cross midnight."""
     if profile["kind"] == "student":
         return []
     shifts = []
-    for offset in range(-2, 4):
+    for offset in range(-2, ahead + 1):
         day = today + timedelta(days=offset)
         if day.weekday() not in profile["work_days"]:
             continue
@@ -30,12 +30,12 @@ def _shifts(profile: dict, today: date) -> list[tuple[datetime, datetime]]:
     return shifts
 
 
-def _sleeps(profile: dict, commitments: list, shifts: list, today: date) -> list[dict]:
+def _sleeps(profile: dict, commitments: list, shifts: list, today: date, ahead: int = 3) -> list[dict]:
     """One sleep for each morning (or day after a night shift) around today."""
     starts = [(c["starts_at"], c["title"]) for c in commitments if not c["all_day"]]
     starts += [(start, "work") for start, _ in shifts]
     sleeps = []
-    for offset in range(-1, 4):
+    for offset in range(-1, ahead + 1):
         morning = today + timedelta(days=offset)
         night_end = next((end for start, end in shifts if start.date() < end.date() == morning), None)
         if night_end:
@@ -125,34 +125,30 @@ def rank(tasks: list, now: datetime, commitments: list) -> list[dict]:
     return ranked
 
 
-def plan(tasks: list, commitments: list, profile: dict, now: datetime) -> dict:
-    """The plan from now to the next sleep."""
-    today = now.date()
-    shifts = _shifts(profile, today)
-    sleeps = _sleeps(profile, commitments, shifts, today)
-    sleep = next(s for s in sleeps if s["wake"] > now)
-    passed = sleep["bed"] <= now
-    end = now if passed else sleep["bed"]
+def _hours(intervals: list) -> float:
+    return sum((b - a) / HOUR for a, b in intervals)
 
-    window = [(now, end)] if end > now else []
-    timed = [c for c in commitments if not c["all_day"]]
+
+def _free(windows: list, profile: dict, shifts: list, timed: list) -> dict:
+    """Waking windows less commitments, split into time for own tasks and time at work."""
     busy = [(c["starts_at"], c["ends_at"]) for c in timed]
+    if profile["kind"] == "student":
+        return {"own": _subtract(windows, busy), "work": []}
     blocked = list(busy)
     for start, finish in shifts:
         night = start.date() < finish.date()
         after = profile["travel_hours"] * HOUR if night else timedelta()
         blocked.append((start - profile["ready_hours"] * HOUR, finish + after))
-    own_time = _subtract(window, blocked)
-    work_time = _subtract(
-        [(max(a, c), min(b, d)) for a, b in window for c, d in shifts if max(a, c) < min(b, d)],
-        busy,
-    )
-    if profile["kind"] == "student":
-        own_time = _subtract(window, busy)
-    free = {"own": own_time, "work": work_time}
-    hours = {name: sum((b - a) / HOUR for a, b in slots) for name, slots in free.items()}
+    at_work = [(max(a, c), min(b, d)) for a, b in windows for c, d in shifts if max(a, c) < min(b, d)]
+    return {"own": _subtract(windows, blocked), "work": _subtract(at_work, busy)}
 
-    ranked = rank(tasks, now, commitments)
+
+def _place(ranked: list, free: dict, profile: dict) -> list:
+    """Give each task, in rank order, the earliest free time before it is due.
+
+    Marks each task with whether it fitted, and uses up `free` as it goes.
+    """
+    had_work_time = bool(free["work"])
     blocks = []
     for task in ranked:
         pool = "work" if profile["kind"] != "student" and task["category"] == "work" else "own"
@@ -173,8 +169,8 @@ def plan(tasks: list, commitments: list, profile: dict, now: datetime) -> dict:
                 break
         free[pool] = _subtract(free[pool], used)
         task["fits"] = not needed
-        task["waits_for_work"] = bool(needed) and pool == "work" and not hours["work"]
         task["hours_left_over"] = round(needed / HOUR, 2)
+        task["waits_for_work"] = bool(needed) and pool == "work" and not had_work_time
         blocks += [
             {
                 "start": a,
@@ -186,6 +182,24 @@ def plan(tasks: list, commitments: list, profile: dict, now: datetime) -> dict:
             }
             for a, b in used
         ]
+    return blocks
+
+
+def plan(tasks: list, commitments: list, profile: dict, now: datetime) -> dict:
+    """The plan from now to the next sleep."""
+    today = now.date()
+    shifts = _shifts(profile, today)
+    sleeps = _sleeps(profile, commitments, shifts, today)
+    sleep = next(s for s in sleeps if s["wake"] > now)
+    passed = sleep["bed"] <= now
+    end = now if passed else sleep["bed"]
+
+    window = [(now, end)] if end > now else []
+    timed = [c for c in commitments if not c["all_day"]]
+    free = _free(window, profile, shifts, timed)
+    hours = {name: _hours(slots) for name, slots in free.items()}
+    ranked = rank(tasks, now, commitments)
+    blocks = _place(ranked, free, profile)
 
     day_end = max(end, datetime.combine(today, time()) + timedelta(days=1))
     fixed = [
@@ -212,3 +226,61 @@ def plan(tasks: list, commitments: list, profile: dict, now: datetime) -> dict:
         "blocks": sorted(blocks + fixed, key=lambda b: (b["start"], b["kind"] == "task")),
         "clashes": clashes,
     }
+
+
+def week(tasks: list, commitments: list, profile: dict, now: datetime) -> dict:
+    """Today to Sunday, day by day. Earlier days of the week show commitments only."""
+    today = now.date()
+    monday = today - timedelta(days=today.weekday())
+    sunday = monday + timedelta(days=6)
+    ahead = (sunday - today).days + 2
+    shifts = _shifts(profile, today, ahead)
+    sleeps = _sleeps(profile, commitments, shifts, today, ahead)
+
+    # A waking window runs from one sleep to the next and belongs to the day it starts on.
+    windows = []
+    for before, after in zip(sleeps, sleeps[1:], strict=False):
+        start, end = max(now, before["wake"]), after["bed"]
+        if start < end and before["wake"].date() <= sunday:
+            windows.append((start, end))
+    timed = [c for c in commitments if not c["all_day"]]
+    free = _free(windows, profile, shifts, timed)
+    ranked = rank(tasks, now, commitments)
+    blocks = _place(ranked, free, profile)
+
+    days = []
+    for offset in range(7):
+        day = monday + timedelta(days=offset)
+        fixed = [
+            {"start": c["starts_at"], "end": c["ends_at"], "kind": c["kind"], "title": c["title"]}
+            for c in timed
+            if c["starts_at"].date() == day
+        ]
+        fixed += [
+            {"start": a, "end": b, "kind": "work", "title": "Work"} for a, b in shifts if a.date() == day
+        ]
+        # Times after midnight belong to the waking day that began before them.
+        own = [b for b in blocks if _waking_day(b["start"], windows) == day]
+        days.append(
+            {
+                "date": day,
+                "past": day < today,
+                "all_day": [
+                    c["title"]
+                    for c in commitments
+                    if c["all_day"] and c["starts_at"].date() <= day < c["ends_at"].date()
+                ],
+                "blocks": sorted(fixed + own, key=lambda b: (b["start"], b["kind"] == "task")),
+                "free_hours": round(_hours([w for w in free["own"] if _waking_day(w[0], windows) == day]), 1),
+                "bed": next((s["bed"] for s in sleeps if s["bed"] > datetime.combine(day, time(12))), None),
+            }
+        )
+    by_sunday = sunday.isoformat()
+    return {
+        "days": days,
+        "unplaced": [t for t in ranked if not t["fits"] and t["due_at"] and t["due_at"][:10] <= by_sunday],
+    }
+
+
+def _waking_day(moment: datetime, windows: list) -> date:
+    return next((a.date() for a, b in windows if a <= moment < b), moment.date())

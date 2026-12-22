@@ -7,10 +7,13 @@ Built as the mini project for The Innoverse's Junior Developer role.
 ## What it does
 
 - **Add a note:** summary and action items. Nothing is saved until you confirm.
-- **Tasks:** one list across all notes, with due date, priority and done. Tasks can also be typed in.
+- **Tasks:** one list across all notes, with due date, priority and done, grouped by date or by module or project. Tasks can also be typed in, and each one from a note links back to it.
+- **Week:** today to Sunday, with bookings, placed tasks, free hours and whatever will not fit.
+- **Ask:** questions about past notes, answered with the notes named. A note can be deleted; its tasks stay.
 - **Today:** open tasks ranked with a reason each, fitted around working hours and bookings, with a suggested bedtime. Night shifts are handled.
 - **Calendar:** reads Google Calendar (read only), imports `.ics` files, and reads class and exam timetables from a PDF, photo, CSV or pasted text. You check entries before they are saved, and each exam becomes a task.
 - **Settings:** student, employee or both; working hours; sleep, getting-ready and travel time.
+- Dark and light themes.
 
 ## Run it
 
@@ -136,7 +139,8 @@ The tests passed, because they only used the sentence shapes the AI had in mind.
 ## Not built yet
 
 - Removing an imported event or timetable.
-- Week view, groups, opening a task's source note, deleting a note, and questions about past notes.
+- Looking at other weeks.
+- Search by meaning: a question only finds notes that share a word with it.
 
 ## What I would improve
 

@@ -1,6 +1,6 @@
 import { Plus } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
-import { addTask, changeTask, listTasks, today, type Task, type TaskFields } from "../api";
+import { addTask, changeTask, listTasks, renameGroup, today, type Task, type TaskFields } from "../api";
 
 const BLANK: TaskFields = {
   title: "", category: "work", group_name: null, due_at: null, priority: "medium", estimate_hours: null,
@@ -30,6 +30,8 @@ export default function Tasks() {
   const [editing, setEditing] = useState<{ id?: number; fields: TaskFields }>();
   const [undo, setUndo] = useState<Task>();
   const [filter, setFilter] = useState<"all" | Task["category"]>("all");
+  const [byGroup, setByGroup] = useState(false);
+  const [renaming, setRenaming] = useState<{ old: string; name: string }>();
 
   const load = () => listTasks().then(setTasks).catch((failure: Error) => setError(failure.message));
   useEffect(() => { load(); }, []);
@@ -56,6 +58,19 @@ export default function Tasks() {
       if (editing.id) await changeTask(editing.id, editing.fields);
       else await addTask(editing.fields);
       setEditing(undefined);
+      await load();
+    } catch (failure) {
+      setError((failure as Error).message);
+    }
+  }
+
+  async function rename(event: FormEvent) {
+    event.preventDefault();
+    if (!renaming) return;
+    setError("");
+    try {
+      await renameGroup(renaming.old, renaming.name);
+      setRenaming(undefined);
       await load();
     } catch (failure) {
       setError((failure as Error).message);
@@ -93,6 +108,13 @@ export default function Tasks() {
           ))}
         </div>
         <span className="spacer" />
+        <label className="check">
+          Group by
+          <select value={byGroup ? "group" : "due"} onChange={(e) => setByGroup(e.target.value === "group")}>
+            <option value="due">Due date</option>
+            <option value="group">Module or project</option>
+          </select>
+        </label>
         <label className="check">
           <input type="checkbox" checked={showDone} onChange={(e) => setShowDone(e.target.checked)} />
           Show done
@@ -147,12 +169,28 @@ export default function Tasks() {
         <p className="muted">Nothing to do yet. <a href="#/add">Add a note</a> or add a task.</p>
       )}
 
-      {SECTIONS.map((name) => {
-        const group = visible.filter((task) => section(task) === name);
+      {(byGroup
+        ? [...new Set(visible.map((task) => task.group_name ?? ""))].sort((x, y) => (x ? (y ? x.localeCompare(y) : -1) : 1))
+        : SECTIONS
+      ).map((name) => {
+        const group = visible.filter((task) => (byGroup ? (task.group_name ?? "") : section(task)) === name);
         if (group.length === 0) return null;
         return (
           <section key={name}>
-            <h3>{name} <span className="count">{group.length}</span></h3>
+            <h3>
+              {name || "Ungrouped"} <span className="count">{group.length}</span>
+              {byGroup && name && (
+                <button type="button" className="link rename" onClick={() => setRenaming({ old: name, name })}>Rename</button>
+              )}
+            </h3>
+            {byGroup && renaming?.old === name && (
+              <form className="actions" onSubmit={rename}>
+                <input autoFocus required maxLength={100} aria-label={`New name for ${name}`} value={renaming.name}
+                  onChange={(e) => setRenaming({ ...renaming, name: e.target.value })} />
+                <button type="submit" className="primary">Rename</button>
+                <button type="button" className="ghost" onClick={() => setRenaming(undefined)}>Cancel</button>
+              </form>
+            )}
             <ul className="tasks">
               {group.map((task) => (
                 <li key={task.id} className={`card ${task.category}${task.status === "done" ? " completed" : ""}`}>
@@ -166,8 +204,9 @@ export default function Tasks() {
                         `${task.priority} priority`,
                         task.estimate_assumed ? "1 h assumed" : `${task.estimate_hours} h`,
                         !task.is_mine && `Owner: ${task.owner ?? "someone else"}`,
-                        source(task),
+                        !task.note_id && source(task),
                       ].filter(Boolean).join(" · ")}
+                      {task.note_id && <> · <a href={`#/note/${task.note_id}`}>{source(task)} ›</a></>}
                     </p>
                   </div>
                   <span className={`chip ${task.category}`}>{task.category}</span>

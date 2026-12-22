@@ -14,7 +14,7 @@ Priority = Literal["high", "medium", "low"]
 def clean_title(value: str) -> str:
     value = value.strip()
     if not value:
-        raise ValueError("Give the task a title.")
+        raise ValueError("This cannot be empty.")
     return value
 
 
@@ -152,3 +152,24 @@ class ImportConfirmation(BaseModel):
     keep: list[int] = Field(default_factory=list, max_length=500)  # calendar files
     entries: list[TimetableEntry] = Field(default_factory=list, max_length=500)  # timetables
     repeat_until: date | None = None
+
+
+class GroupRename(BaseModel):
+    old: str = Field(min_length=1, max_length=100)
+    new: str = Field(max_length=100)
+
+    _new = field_validator("new")(clean_title)
+
+
+class Question(BaseModel):
+    question: str = Field(max_length=500)
+
+    _question = field_validator("question")(clean_title)
+
+
+class Answer(BaseModel):
+    """The shape the model must reply in when asked about notes."""
+
+    found: bool
+    answer: str
+    note_ids: list[int]

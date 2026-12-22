@@ -340,4 +340,6 @@ On narrow screens the week shows as a list of days, and each review row becomes 
 | 2026-12-22 | 0.2 | Added the task form and note deletion. | Not committed |
 | 2026-12-22 | 0.3 | Added night-shift sleep and scanned timetables. | Not committed |
 | 2026-12-22 | 0.4 | Adopted the logo, its dark theme and matching icons. | Not committed |
+| 2026-12-22 | 0.7 | Added a light theme with a switch (dark stays the default) and a faint logo watermark. Light text colours are darkened to keep contrast. | Not committed |
+| 2026-12-22 | 0.6 | Week shows today to Sunday without previous or next arrows. The list of saved notes is on the Ask screen. | Not committed |
 | 2026-12-22 | 0.5 | Redesigned the layout: side navigation from 701 px, bottom navigation below it, and Today led by a "Do this first" card, a bedtime panel and a timeline. Screens not yet built are left out of the navigation. | Not committed |

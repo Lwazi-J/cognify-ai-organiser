@@ -63,6 +63,21 @@ def add(path: str, user_id: int, task: TaskFields) -> dict:
         return get(db, user_id, insert(db, user_id, task, source="typed"))
 
 
+def rename_group(path: str, user_id: int, old: str, new: str) -> int:
+    """Move every task, and matching class or exam, to the new name. Returns tasks moved."""
+    with connect(path) as db:
+        moved = db.execute(
+            "UPDATE tasks SET group_name = ? WHERE user_id = ? AND group_name = ?", (new, user_id, old)
+        ).rowcount
+        if not moved:
+            raise ApiError(404, "not_found", "That group does not exist.")
+        # Exams are matched to tasks by this name, so they move too.
+        db.execute(
+            "UPDATE commitments SET group_name = ? WHERE user_id = ? AND group_name = ?", (new, user_id, old)
+        )
+    return moved
+
+
 def change(path: str, user_id: int, task_id: int, changes: TaskChange) -> dict:
     values = changes.model_dump(exclude_unset=True, mode="json")
     with connect(path) as db:

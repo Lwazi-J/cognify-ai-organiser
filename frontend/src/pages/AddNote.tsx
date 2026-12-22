@@ -119,6 +119,11 @@ export default function AddNote() {
                 onChange={(e) => update(row.key, { due_at: e.target.value || null, due_phrase: null })} />
             </label>
             <label>
+              Module or project
+              <input value={row.group_name ?? ""} maxLength={100}
+                onChange={(e) => update(row.key, { group_name: e.target.value || null })} />
+            </label>
+            <label>
               Type
               <select value={row.category} onChange={(e) => update(row.key, { category: e.target.value as Row["category"] })}>
                 <option value="work">Work</option>
