@@ -109,7 +109,7 @@ cd backend
 
 The tests use stand-ins for Google and the model, so they need no keys or network. GitHub Actions runs the lint, both sets of tests and the web build on every push.
 
-Browser tests of the main flows run the real app in a browser. Build the web app first (`npm run build`), then from `backend/`:
+Browser tests of every screen and setting run the real app in a browser, with the same stand-ins. Build the web app first (`npm run build`), then from `backend/`:
 
 ```powershell
 .\.venv\Scripts\python -m pip install -r requirements\e2e.txt
@@ -169,12 +169,12 @@ A smaller one: with search by meaning, a reworded question was answered "Not fou
 
 - A past week shows bookings and finished tasks. Tasks finished before this was recorded do not appear, and Google events go back only 60 days from the first time the calendar was read.
 - The planner tries only two orders, so another arrangement might fit more. Breaks are fixed at 10 minutes after 90, and you cannot change them.
-- Google Calendar reading is tested with a stand-in, not with real events.
-- The browser tests cover the main flows, not every screen or setting.
+- Declined events are tested with a stand-in only. Adding, deleting, all-day and repeating events were also checked by hand with a real Google Calendar.
+- The browser tests run in one browser engine (Chromium), mostly at desktop width.
 
 ## What I would improve
 
-- Check Google Calendar reading against a real calendar with events in it.
+- Check declined events against a real Google Calendar.
 - Let you set the length of breaks and of a stretch of work.
 - Read notes in a separate job queue, so the app could serve more than one person well.
 

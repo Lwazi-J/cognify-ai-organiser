@@ -431,3 +431,4 @@ None.
 | 2026-12-23 | 1.10 | Entries saved before imports were recorded can be removed. | Earlier-imports commit |
 | 2026-12-23 | 1.11 | Edits on the review screen are kept until saved, discarded or sign-out. | Review-edits commit |
 | 2026-12-23 | 1.12 | The planner adds breaks and tries due-date order when a due task does not fit. | Planner commit |
+| 2026-12-23 | 1.13 | Browser tests cover every screen and setting. | Browser-tests commit |

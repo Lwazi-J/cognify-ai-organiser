@@ -8,6 +8,7 @@ import os
 import socket
 import threading
 import time
+from datetime import date, timedelta
 
 import pytest
 import uvicorn
@@ -21,6 +22,8 @@ from app.core.config import Settings
 from app.llm.client import LlmError
 from app.main import WEB_DIST, create_app
 
+# A busy computer can take longer than the default five seconds.
+expect.set_options(timeout=15_000)
 NOTE = "Stand-up: Lerato will book the demo room."
 
 
@@ -33,6 +36,12 @@ class FakeModel:
         return [1.0, 0.0]
 
     def generate_json(self, instructions, content, schema):
+        if schema["title"] == "Timetable":
+            day = (date.today() + timedelta(days=3)).isoformat()
+            entry = {"date": day, "weekday": "", "start": "09:00", "end": "11:00", "group_name": "Databases"}
+            # The second has no end time, as an unreadable cell would.
+            entries = [{**entry, "title": "Databases exam"}, {**entry, "title": "Networks exam", "end": ""}]
+            return json.dumps({"entries": entries})
         if "Question:" in content:
             note_id = int(content.split("Note id ")[1].split(",")[0])
             return json.dumps({"found": True, "answer": "Lerato will.", "note_ids": [note_id]})
@@ -114,7 +123,8 @@ def page(browser, server):
     opened.goto("/")
     opened.get_by_role("link", name="Sign in with Google").click()
     opened.get_by_role("button", name="Save my week").click()
-    expect(opened.get_by_role("button", name="Save my week")).to_be_hidden()
+    # The button changes its text while saving, so wait for Today itself: the save is then done.
+    expect(opened.locator(".hero")).to_be_visible()
     yield opened
     context.close()
     assert errors == []

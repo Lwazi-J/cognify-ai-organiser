@@ -1,6 +1,6 @@
 # Project plan 5: Fix what does not work yet
 
-**Status**: in progress (phase 1 committed; phases 1 to 4 committed; phase 5 in progress)
+**Status**: in progress (phase 1 committed; complete, except checking declined events by hand)
 
 ## Goal
 
@@ -14,8 +14,8 @@ Close the limitations listed in the README, and remove each line from it once it
 | 2 | Old imports | List file entries that have no import record as "Earlier imports", with Remove | They can be removed, and only they are | done |
 | 3 | Review edits | Keep unsaved edits in the browser until Save or discard | Leaving and returning shows the edits | done |
 | 4 | Planner | A 10 minute break after 90 minutes of tasks; when a due task does not fit, place by earliest due date if that fits more | Tests show breaks and a task rescued; ranking order shown is unchanged | done |
-| 5 | Browser tests | Cover every screen and setting | All pass in CI | waiting |
-| 6 | Real calendar | Owner adds test events to their Google Calendar; check times, all-day, repeating and declined events | What Cognify shows matches the calendar | waiting |
+| 5 | Browser tests | Cover every screen and setting | All pass in CI | done |
+| 6 | Real calendar | Owner adds test events to their Google Calendar; check times, all-day, repeating and declined events | What Cognify shows matches the calendar | done except declined events: owner confirmed add, delete, all-day and repeating |
 
 ## Not planned
 
