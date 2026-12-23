@@ -301,6 +301,11 @@ h3 .rename { margin-left: 12px; font-size: 12px; letter-spacing: 0; text-transfo
   aside .theme { margin: 0 0 0 auto; padding: 9px; border-radius: 50%; }
   .theme span { display: none; }
 }
+@media (max-width: 360px) {
+  aside { gap: 8px; padding: 10px 12px; }
+  .brand { gap: 6px; font-size: 22px; }
+  .brand img { width: 40px; height: 40px; }
+}
 
 /* Beside the sidebar, the watermark is centred on the content. */
 @media (min-width: 701px) { body:has(.shell)::after { left: calc(50% + min(var(--side, 250px), 40vw) / 2); } }
