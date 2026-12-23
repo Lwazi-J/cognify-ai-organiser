@@ -84,7 +84,7 @@ def test_the_week_moves_forward_and_back(page):
     page.request.patch(f"/v1/tasks/{task['id']}", data={"status": "done"}, headers=header)
     page.goto("/#/week")
     expect(page.locator(".eyebrow")).to_have_text("This week", ignore_case=True)
-    expect(page.locator(".week li.done")).to_contain_text("Essay")
+    expect(page.locator(".timetable .done")).to_contain_text("Essay")
     page.get_by_role("button", name="Next week").click()
     expect(page.locator(".eyebrow")).to_have_text("Next week", ignore_case=True)
     page.get_by_role("button", name="This week").click()

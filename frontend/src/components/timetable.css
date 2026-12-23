@@ -1,0 +1,29 @@
+.booking { --of: var(--blue); border-left: 3px solid var(--of); background: color-mix(in srgb, var(--of) 18%, var(--surface)); border-radius: 6px; font-size: 12px; overflow: hidden; }
+.booking.class, .booking.work { --of: var(--purple); }
+.booking.exam { --of: var(--pink); }
+.booking.booked { --of: var(--orange); }
+.booking time { color: var(--muted); font-variant-numeric: tabular-nums; }
+.timetable-scroll { overflow-x: auto; }
+.timetable { display: grid; gap: 0 4px; min-width: 620px; padding-bottom: 6px; }
+.timetable-head { font-size: 13px; text-align: center; padding-bottom: 6px; }
+.timetable-head.now { color: var(--link); }
+.timetable-note { display: grid; align-content: start; gap: 2px; min-width: 0; padding: 2px 0 6px; font-size: 11px; color: var(--muted); overflow-wrap: break-word; }
+.timetable-note .done { padding: 1px 4px; border-left: 3px solid var(--good); border-radius: 4px; background: var(--raised); color: var(--text); }
+.timetable-hours, .timetable-day { position: relative; }
+.timetable-hours span { position: absolute; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.timetable-day { border-left: 1px solid var(--border); background-image: linear-gradient(var(--border) 1px, transparent 1px); }
+.timetable-day.now { border-left-color: var(--purple); background-color: color-mix(in srgb, var(--purple) 7%, transparent); }
+.timetable-head.past, .timetable-day.past { opacity: 0.55; }
+.timetable-day .shaded { position: absolute; left: 0; right: 0; background: color-mix(in srgb, var(--purple) 10%, transparent); }
+.timetable .booking { position: absolute; display: flex; flex-direction: column; padding: 2px 4px; font-size: 11px; overflow-wrap: break-word; }
+.timetable-scroll { position: relative; }
+.timetable .timetable-hours { position: sticky; left: 0; z-index: 1; background: var(--surface); }
+.timetable .booking.one-line { padding-block: 0; line-height: 15px; justify-content: center; }
+.one-line strong { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.one-line time { display: none; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0; }
+.legend span::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 3px; background: var(--blue); }
+.legend .class::before, .legend .work::before { background: var(--purple); }
+.legend .exam::before { background: var(--pink); }
+.legend .booked::before { background: var(--orange); }
+.legend .hours::before { background: color-mix(in srgb, var(--purple) 30%, transparent); }

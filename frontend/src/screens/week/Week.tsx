@@ -1,12 +1,35 @@
 import { ChevronLeft, ChevronRight, TriangleAlert } from "lucide-react";
 import { useEffect, useState } from "react";
 import { getWeek, type Block, type Week as WeekPlan } from "../../api";
-import { today } from "../../lib/dates";
+import Timetable, { type Column } from "../../components/Timetable";
+import { clock, dayOf, minutesFrom } from "../../lib/dates";
 
-const clock = (value: string) => value.slice(11, 16);
-const colour = (block: Block) => (block.kind === "task" ? (block.category ?? "study") : block.kind === "work" ? "work" : "");
-const dayName = (value: string) =>
-  new Date(value + "T00:00").toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" });
+const colour = (block: Block) => (block.kind === "task" ? (block.category ?? "study") : "booked");
+
+function column(day: WeekPlan["days"][number]): Column {
+  const at = (block: Block) => ({ start: minutesFrom(day.date, block.start), end: minutesFrom(day.date, block.end) });
+  const above = [
+    ...day.all_day.map((title) => <span key={`all ${title}`}>All day: {title}</span>),
+    ...day.done.map((title, index) => <span key={`done ${index}`} className="done">Done: {title}</span>),
+  ];
+  return {
+    day: day.date,
+    name: dayOf(day.date),
+    past: day.past,
+    // Working hours lie behind the work tasks placed in them.
+    shaded: day.blocks.filter((block) => block.kind === "work").map(at),
+    items: day.blocks.filter((block) => block.kind !== "work").map((block) => ({
+      ...at(block), title: block.title, time: `${clock(block.start)}–${clock(block.end)}`, kind: colour(block),
+    })),
+    above: above.length ? above : undefined,
+    below: day.past ? undefined : (
+      <>
+        <span>{day.free_hours} h free</span>
+        {day.bed && <span>bed {clock(day.bed)}</span>}
+      </>
+    ),
+  };
+}
 
 // The same limits the server accepts.
 const EARLIEST = -52, LATEST = 8;
@@ -38,7 +61,7 @@ export default function Week() {
     <>
       <header className="page">
         <p className="eyebrow">{label(offset)}</p>
-        <h1>{week ? `Week of ${dayName(week.days[0].date)}` : "Your week"}</h1>
+        <h1>{week ? `Week of ${dayOf(week.days[0].date)}` : "Your week"}</h1>
       </header>
 
       <div className="actions">
@@ -69,34 +92,15 @@ export default function Week() {
         </p>
       )}
 
-      <div className="week">
-        {week?.days.map((day) => (
-          <article key={day.date} className={`card${day.past ? " past" : ""}${day.date === today() ? " now" : ""}`}>
-            <h2>{dayName(day.date)}</h2>
-            {day.all_day.map((title) => <p key={title} className="muted small">All day: {title}</p>)}
-            {day.blocks.length + day.done.length === 0 && <p className="muted small">Nothing planned</p>}
-            <ul>
-              {day.blocks.map((block, index) => (
-                <li key={index} className={colour(block)}>
-                  <time>{clock(block.start)}–{clock(block.end)}</time>
-                  {block.title}
-                </li>
-              ))}
-              {day.done.map((title, index) => (
-                <li key={`done ${index}`} className="done">
-                  <time>Done</time>
-                  {title}
-                </li>
-              ))}
-            </ul>
-            {!day.past && (
-              <p className="muted small foot">
-                {day.free_hours} h free{day.bed && ` · bed ${clock(day.bed)}`}
-              </p>
-            )}
-          </article>
-        ))}
-      </div>
+      {week && (
+        <section className="card stack">
+          <Timetable columns={week.days.map(column)} />
+          <p className="legend muted small">
+            <span className="study">Study task</span><span className="work">Work task</span>
+            <span className="booked">Booked</span><span className="hours">Work hours</span>
+          </p>
+        </section>
+      )}
     </>
   );
 }

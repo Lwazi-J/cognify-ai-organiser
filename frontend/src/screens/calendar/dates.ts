@@ -1,7 +1,7 @@
 import type { CalendarEntry } from "../../api";
+import { dayOf, parse } from "../../lib/dates";
 
-// Days are written YYYY-MM-DD and read as the user's own, never converted between zones.
-export const parse = (day: string) => new Date(day.slice(0, 10) + "T00:00");
+export { clock, dayOf, parse } from "../../lib/dates";
 
 export function iso(date: Date): string {
   const two = (value: number) => String(value).padStart(2, "0");
@@ -36,11 +36,6 @@ export function isOn(entry: CalendarEntry, day: string): boolean {
   const last = end.slice(11, 16) === "00:00" && end.slice(0, 10) > start ? addDays(end, -1) : end.slice(0, 10);
   return start <= day && day <= last;
 }
-
-export const clock = (value: string) => value.slice(11, 16);
-
-export const dayOf = (value: string) =>
-  parse(value).toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" });
 
 // Times from the server are already in the user's zone; a preview of a file is in UTC.
 export function when(entry: CalendarEntry): string {

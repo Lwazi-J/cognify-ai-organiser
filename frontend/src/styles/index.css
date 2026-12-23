@@ -5,11 +5,11 @@
 @import "../app/shell.css";
 @import "../app/theme-toggle.css";
 @import "../components/profile-form.css";
+@import "../components/timetable.css";
 @import "../screens/today/today.css";
 @import "../screens/tasks/tasks.css";
 @import "../screens/add-note/add-note.css";
 @import "../screens/ask/ask.css";
 @import "../screens/note/note.css";
-@import "../screens/week/week.css";
 @import "../screens/calendar/calendar.css";
 @import "../screens/sign-in/sign-in.css";

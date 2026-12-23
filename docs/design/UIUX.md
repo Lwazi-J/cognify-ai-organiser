@@ -216,18 +216,21 @@ Story 3.4.
 ```
 ┌──────────────────────────────────────────────────────────┐
 │ Week of 11 Jan                             [ ‹ ]  [ › ]  │
-├────────┬────────┬────────┬────────┬────────┬──────┬──────┤
-│ Mon    │ Tue    │ Wed    │ Thu    │ Fri    │ Sat  │ Sun  │
-│ Work   │ Work   │ Work   │ Work   │ Exam   │      │      │
-│ Summary│ Class  │ Slides │        │ 09:00  │      │      │
-│ (1 h)  │ Assign.│ (1 h*) │ Ch. 4  │        │      │      │
-│ 2 h free│ 0 free│ 2 h free│3 h free│1 h free│ free │ free │
-└────────┴────────┴────────┴────────┴────────┴──────┴──────┘
- * no estimate given, 1 h assumed
- ! Does not fit this week: Revise module 3
+│ ! Does not fit this week: Revise module 3                │
+│        Mon     Tue     Wed     Thu     Fri    Sat   Sun  │
+│                Done: …                                   │
+│ 08:00 ░Summary ░       ░Slides ░       ░                 │
+│ 10:00 ░       ░       ░       ░       ░Demo             │
+│ 17:00  Assign.  Class   Ch. 4                            │
+│        2 h free 0 free  2 h free …                       │
+│        bed 23:00                                         │
+└──────────────────────────────────────────────────────────┘
+ ░ work hours
 ```
 
-The arrows move a week at a time, from 52 weeks back to 8 ahead; **This week** returns. A past week shows bookings only. Google events older than yesterday are not kept, so they do not appear there.
+A time grid, the same component as the class timetable. Tasks and bookings sit at their times and overlaps go side by side. Work hours are shaded behind the work tasks placed in them. All-day and finished tasks are listed above each day, free hours and bedtime below. On a narrow screen the grid scrolls inside its box and starts at today.
+
+The arrows move a week at a time, from 52 weeks back to 8 ahead; **This week** returns. A past week shows bookings and finished tasks. Google events are read from 60 days back.
 
 ### 5.7 Ask
 
