@@ -24,6 +24,7 @@ messy note → Gemini reads it → server checks it → you review → task list
 4. **You review.** Each item shows the line of your note it came from. You can edit or untick any item. Nothing becomes a task until you confirm.
 5. **Code, not the model, makes the plan.** Tasks are ranked: overdue, due today, due soon (or an exam in that module within a week), later, then undated. Each takes the earliest free time before it is due, around work hours and bookings. A task with no time estimate counts as one hour.
 6. **Bedtime** is worked out from tomorrow's first commitment (or a 07:00 wake-up), less your sleep and getting-ready time. Night shifts are handled.
+7. **Ask** finds notes by meaning as well as by words: each note gets an embedding (`gemini-embedding-2`), stored in your database. The closest notes go to the model, which may answer only from them.
 
 ## What you can do
 
@@ -33,7 +34,7 @@ messy note → Gemini reads it → server checks it → you review → task list
 | Add note | Summary and action items from pasted text |
 | Tasks | One list across all notes; due date, priority and done; grouped by date or by module or project; tasks can also be typed in |
 | Week | Monday to Sunday: bookings, placed tasks, free hours and what will not fit; arrows move to other weeks |
-| Ask | Questions about past notes, answered with the notes named; notes can be opened or deleted |
+| Ask | Questions about past notes, in your own words, answered with the notes named; notes can be opened or deleted |
 | Calendar | Reads Google Calendar (read only), imports `.ics` files, and reads class and exam timetables from a PDF, photo, CSV or pasted text; an exam becomes a task; an import can be removed |
 | Settings | Student, employee or both; working hours; sleep, getting-ready and travel time |
 
@@ -154,10 +155,11 @@ The server keeps an owner only if the words quoted from the note support it. The
 
 The tests passed, because they only used the sentence shapes the AI had in mind. Running the sample notes through the real model showed it. The check now reads speaker labels, and counts a first-person quote only when one speaker said it. The first version of that fix then read the heading `Stand-up:` as a person; an existing test caught that.
 
+A smaller one: with search by meaning, a reworded question was answered "Not found" even though the right note was sent. The same note was found when it came first. Putting the question after the notes fixed it, which I could only see by running real questions.
+
 ## What does not work yet
 
 - A past week shows bookings only, and not Google events older than yesterday, which are not kept.
-- **Ask** only finds notes that share a word with your question.
 - The planner does not reshuffle tasks to fit more in, and allows no breaks.
 - Entries imported before imports could be removed are not listed for removal.
 - Google Calendar reading is tested with a stand-in, not with real events.
@@ -165,7 +167,6 @@ The tests passed, because they only used the sentence shapes the AI had in mind.
 
 ## What I would improve
 
-- Search by meaning, so differently worded questions find the note.
 - Add automated browser tests for the main flows.
 
 ## Privacy and security

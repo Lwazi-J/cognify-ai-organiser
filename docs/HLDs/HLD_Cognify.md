@@ -187,7 +187,7 @@ Task
 **Night shift.** A shift that crosses midnight is followed by sleep: it starts when the user is home (shift end plus time to get home) and lasts the sleep target. The day's plan starts on waking and ends when the user must get ready for the next shift. A commitment inside the sleep time is shown as a clash.
 
 #### 5.2.5 Ask about notes
-1. The notes most relevant to the question are found by keyword search.
+1. The notes most relevant to the question are found by meaning (embeddings) and by matching words.
 2. The model answers only from them and names the notes used.
 3. An answer that names no found note is replaced by "Not found in your notes".
 
@@ -398,3 +398,4 @@ None.
 |---|---|---|---|
 | 2026-12-22 | 1.0 | First draft. | c673cbf |
 | 2026-12-23 | 1.1 | Notes are read in the background. | Phase 4 commit |
+| 2026-12-23 | 1.2 | Questions find notes by meaning. | Phase 5 commit |

@@ -1,13 +1,11 @@
 """Answer a question from the user's saved notes, naming the notes used."""
 
-import re
-
 from pydantic import ValidationError
 
-from ..db import connect
 from ..errors import ApiError
 from ..llm import LlmError
 from ..models import Answer
+from .search import best_notes
 
 NOT_FOUND = {"found": False, "answer": "Not found in your notes.", "sources": []}
 INSTRUCTIONS = """You answer a question using only the notes supplied.
@@ -16,38 +14,18 @@ Reply with:
 - found: true only if the notes answer the question
 - answer: a short answer in plain words. If two notes disagree, give both with their dates.
 - note_ids: the ids of every note the answer came from
-Do not use anything you know from elsewhere."""
-COMMON = set(
-    "a about all am an and any are as at be been but by can could did do does for from "
-    "had has have how i if in "
-    "is it its me my of on or our should that the their them there they this to was we were what when where "
-    "which who why will with would you your".split()
-)
-
-
-def _search(path: str, user_id: int, question: str) -> list[dict]:
-    """The five saved notes that best match the words of the question."""
-    words = [w for w in re.findall(r"\w+", question.lower()) if len(w) > 1 and w not in COMMON]
-    if not words:
-        return []
-    # Each word is quoted, so nothing typed is read as search syntax.
-    query = " OR ".join(f'"{word}"*' for word in words[:20])
-    with connect(path) as db:
-        rows = db.execute(
-            """SELECT n.id, n.title, n.written_on, n.text FROM notes_fts
-               JOIN notes n ON n.id = notes_fts.rowid
-               WHERE notes_fts MATCH ? AND n.user_id = ? ORDER BY rank LIMIT 5""",
-            (query, user_id),
-        ).fetchall()
-    return [dict(row) for row in rows]
+The question may use other words for what a note says, such as supplier for vendor.
+That still counts. Do not use anything you know from elsewhere."""
 
 
 def answer(path: str, llm, user_id: int, question: str) -> dict:
-    notes = _search(path, user_id, question)
+    notes = best_notes(path, llm, user_id, question)
     if not notes:
         return NOT_FOUND
-    content = f"Question: {question}\n\n" + "\n\n".join(
-        f"Note id {note['id']}, written {note['written_on']}:\n{note['text']}" for note in notes
+    # The question goes after the notes: asked first, the model has missed answers in later notes.
+    content = (
+        "\n\n".join(f"Note id {note['id']}, written {note['written_on']}:\n{note['text']}" for note in notes)
+        + f"\n\nQuestion: {question}"
     )
     try:
         for attempt in range(2):

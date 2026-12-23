@@ -42,6 +42,9 @@ class FakeModel:
     def __init__(self):
         self.replies = [json.dumps(REPLY)]
 
+    def embed(self, text):
+        return [1.0, 0.0]
+
     def generate_json(self, instructions, content, schema):
         reply = self.replies.pop(0) if len(self.replies) > 1 else self.replies[0]
         if isinstance(reply, Exception):

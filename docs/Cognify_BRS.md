@@ -658,6 +658,7 @@ Every write is validated, and nothing extracted by the AI model is stored as a t
 2. Two notes disagree: both are shown with their dates.
 
 **Acceptance Criteria**:
+- [ ] A question worded differently from the note still finds it.
 - [ ] Every answer names at least one saved note that supports it.
 - [ ] A question the notes do not cover is answered "not found in your notes".
 - [ ] Deleted notes are never used.
@@ -973,3 +974,4 @@ None.
 | 2026-12-23 | 0.9 | Review shows the line each item came from. | Phase 3 commit |
 | 2026-12-23 | 0.10 | The week view moves to other weeks. | Phase 2 commit |
 | 2026-12-23 | 0.11 | Notes are read in the background. | Phase 4 commit |
+| 2026-12-23 | 0.12 | Questions find notes by meaning. | Phase 5 commit |

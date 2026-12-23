@@ -11,7 +11,7 @@ from ..db import connect
 from ..errors import ApiError
 from ..llm import LlmError
 from ..models import Confirmation, Extraction, NewNote
-from . import tasks
+from . import search, tasks
 
 log = logging.getLogger("cognify")
 
@@ -170,6 +170,7 @@ def read(path: str, llm, user: dict, note_id: int) -> None:
                    WHERE id = ? AND status = 'received'""",
                 (title, summary, json.dumps(items), note_id),
             )
+        search.embed_note(path, llm, note_id, title, note["text"])
     except LlmError as failure:
         _failed(
             path,

@@ -1,8 +1,10 @@
 import json
+import re
 from datetime import datetime
 
 from fastapi.testclient import TestClient
 
+from app.db import connect
 from app.llm import LlmError
 from app.planner import week
 
@@ -14,8 +16,15 @@ class FakeModel:
     def __init__(self, **reply):
         self.reply = reply
 
+    def embed(self, text):
+        if self.reply.get("no_embeddings"):
+            raise LlmError("quota")
+        # Two directions of meaning: about a demo or presentation, or about something else.
+        return [1.0, 0.0] if re.search("demo|presentation", text, re.I) else [0.0, 1.0]
+
     def generate_json(self, instructions, content, schema):
         if "Question:" in content:
+            self.asked = content
             if self.reply.get("fail"):
                 raise LlmError("quota")
             return json.dumps(self.reply)
@@ -177,3 +186,27 @@ def test_week_offset_is_limited(client, google):
     google.sign_in(client)
     assert client.get("/v1/plan/week?offset=9").status_code == 422
     assert client.get("/v1/plan/week?offset=-53").status_code == 422
+
+
+def test_a_question_in_other_words_finds_the_note(app, client, google, settings):
+    note_id = saved_note(app, client, google)
+    for model in (
+        FakeModel(found=True, answer="Friday.", note_ids=[note_id]),
+        FakeModel(found=True, answer="Friday.", note_ids=[note_id], no_embeddings=True),
+    ):
+        app.state.llm = model
+        found = ask(client, "When is the presentation?").json()["found"]
+        # No word is shared, so without embeddings there is nothing to find.
+        assert found is not model.reply.get("no_embeddings", False)
+    with connect(settings.database_path) as db:
+        db.execute("UPDATE notes SET embedding = NULL")  # a note saved before this feature
+    app.state.llm = FakeModel(found=True, answer="Friday.", note_ids=[note_id])
+    assert ask(client, "When is the presentation?").json()["found"]
+    with connect(settings.database_path) as db:
+        assert db.execute("SELECT embedding FROM notes").fetchone()[0]
+
+
+def test_questions_still_work_by_words_without_embeddings(app, client, google):
+    note_id = saved_note(app, client, google)
+    app.state.llm = FakeModel(found=True, answer="Friday.", note_ids=[note_id], no_embeddings=True)
+    assert ask(client, "When is the demo?").json()["found"]

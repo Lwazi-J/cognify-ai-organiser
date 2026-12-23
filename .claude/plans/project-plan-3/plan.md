@@ -1,6 +1,6 @@
 # Project plan 3: Close the README's open items
 
-**Status**: in progress (phases 1 to 4 committed; 5 and 6 waiting)
+**Status**: in progress (phases 1 to 5 committed; 6 in progress)
 
 ## Basis
 
@@ -14,7 +14,7 @@ The "Not built yet" and "What I would improve" lists in `README.md`. The rules o
 | 2 | Other weeks | Previous and next arrows on Week; past weeks show bookings only | Next week shows placed tasks | done |
 | 3 | Source line in review | Each item shows the line of the note it came from, checked against the note | A quote that is not in the note is not shown | done |
 | 4 | Read in the background | "Add note" returns at once; the screen shows progress and then the review | A slow or failed reply loses no text | done |
-| 5 | Search by meaning | Notes get embeddings from the model provider; Ask matches on meaning as well as words | A question using different words finds the note | waiting |
+| 5 | Search by meaning | Notes get embeddings from the model provider; Ask matches on meaning as well as words | A question using different words finds the note | done |
 | 6 | Screen tests | Browser tests of the main flows, run in CI, with stand-ins and no bypass in the app | CI runs them and passes | waiting |
 
 Each phase updates the README, BRS, screens and LLD where they change.

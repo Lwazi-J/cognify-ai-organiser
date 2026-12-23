@@ -1,6 +1,6 @@
 # Cognify Low Level Design
 
-Version 1.5
+Version 1.6
 
 **Status:** Signed off
 
@@ -106,7 +106,7 @@ Every table except `users` has `user_id`. Times are stored in UTC and shown in t
 | 1 | `users` | `id`, `google_sub` (unique), `email`, `name` |
 | 2 | `profiles` | `user_id`, `kind` (student, employee, both), `work_days`, `work_start`, `work_end`, `sleep_hours` (8), `ready_hours` (1), `travel_hours` (1), `timezone` |
 | 3 | `google_tokens` | `user_id`, `refresh_token_enc`, `calendar_granted`, `last_read_at` |
-| 4 | `notes` | `id`, `text`, `written_on`, `title`, `summary`, `status`, `candidates_json`, `error` (null), `created_at` |
+| 4 | `notes` | `id`, `text`, `written_on`, `title`, `summary`, `status`, `candidates_json`, `error` (null), `embedding` (null), `created_at` |
 | 5 | `tasks` | `id`, `title`, `owner`, `is_mine`, `category` (work, study), `group_name`, `due_at`, `due_phrase`, `priority` (high, medium, low), `estimate_hours` (null), `status` (open, done), `source` (note, exam, typed), `note_id` (null), `import_id` (null), `created_at` |
 | 6 | `commitments` | `id`, `title`, `starts_at`, `ends_at`, `all_day`, `kind` (event, class, exam), `source` (google, file), `group_name`, `import_id` (null) |
 | 7 | `imports` | `id`, `type` (calendar, class, exam), `status` (preview, imported, discarded), `entries_json` |
@@ -124,7 +124,8 @@ The model is `gemini-3.5-flash-lite` unless `LLM_MODEL` names another. Each requ
 |---|---|---|---|
 | 1 | Extract note | Note text, date written, user's name | `title`, `summary`, `items[]`: `title`, `source_quote`, `owner`, `owner_phrase`, `due_date`, `due_phrase`, `category`, `group_name` |
 | 2 | Read timetable | Text, or the PDF or image itself, and the type | `entries[]`: `title`, `date` or `weekday`, `start`, `end`, `group_name` |
-| 3 | Answer | Question, up to 5 notes with ids and dates | `answer`, `note_ids[]`, `found` |
+| 3 | Answer | Up to 5 notes with ids and dates, then the question | `answer`, `note_ids[]`, `found` |
+| 4 | Embed (`gemini-embedding-2`, 15-second timeout) | A note with its title, or a question, each with the task prefix | 768 numbers |
 
 Server checks:
 
@@ -288,7 +289,7 @@ sequenceDiagram
 | 1 | Calendar file | Parse with `icalendar`, expand repeats to 60 days, save preview, insert on confirm, ignoring duplicates | 400 naming accepted types |
 | 2 | Timetable | CSV and text are sent as text; PDF, JPG and PNG are sent as files to the model (call 2); preview, confirm; each exam also inserts a study task | 400 for other types or if no entries are found; 502 if the model fails |
 | 3 | Remove an import | `DELETE /v1/imports/{id}` deletes the commitments and exam tasks carrying its `import_id` and marks it discarded; `GET /v1/calendar` lists the imports that still have entries | 404 if it is not the user's or was not imported |
-| 4 | Question | FTS5 search of the user's notes, top 5, model call 3, check ids | No match returns "Not found"; 502 if the model fails |
+| 4 | Question | Rank the user's notes by embedding (notes without one get it, 20 at a time) and by FTS5, take up to 5 in turn from each, model call 3, check ids | Without embeddings, words only; no notes returns "Not found"; 502 if the answer call fails |
 
 ## 5. Messaging and notifications
 
@@ -412,3 +413,4 @@ None.
 | 2026-12-23 | 1.3 | Added the source line in review. | Phase 3 commit |
 | 2026-12-23 | 1.4 | The week plan takes a week offset. | Phase 2 commit |
 | 2026-12-23 | 1.5 | Notes are read in the background. | Phase 4 commit |
+| 2026-12-23 | 1.6 | Added search by meaning. | Phase 5 commit |
