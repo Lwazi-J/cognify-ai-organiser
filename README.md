@@ -107,7 +107,15 @@ cd backend
 .\.venv\Scripts\python -m ruff format --check .
 ```
 
-The tests use stand-ins for Google and the model, so they need no keys or network. GitHub Actions runs the lint, the tests and the web build on every push.
+The tests use stand-ins for Google and the model, so they need no keys or network. GitHub Actions runs the lint, both sets of tests and the web build on every push.
+
+Browser tests of the main flows run the real app in a browser. Build the web app first (`npm run build`), then from `backend/`:
+
+```powershell
+.\.venv\Scripts\python -m pip install -r requirements-e2e.txt
+.\.venv\Scripts\python -m playwright install chromium
+.\.venv\Scripts\python -m pytest e2e -q
+```
 
 ## Tested on three sets of notes
 
@@ -163,11 +171,10 @@ A smaller one: with search by meaning, a reworded question was answered "Not fou
 - The planner does not reshuffle tasks to fit more in, and allows no breaks.
 - Entries imported before imports could be removed are not listed for removal.
 - Google Calendar reading is tested with a stand-in, not with real events.
-- The screens have no automated tests.
+- The browser tests cover the main flows, not every screen or setting.
 
 ## What I would improve
 
-- Add automated browser tests for the main flows.
 
 ## Privacy and security
 
@@ -184,6 +191,7 @@ backend/app/         API: routes → services → database
   planner.py         ranking and bedtime rules, with no I/O
   llm.py             the only code that talks to the model
 backend/tests/       server tests
+backend/e2e/         browser tests of the main flows
 backend/scripts/     runs the sample notes through the model
 frontend/src/        React app: pages, components, api.ts
 samples/             invented notes and what the model returned

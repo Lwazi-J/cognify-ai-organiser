@@ -36,3 +36,22 @@ jobs:
           node-version-file: .nvmrc
       - run: npm ci
       - run: npm run build
+
+  screens:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version-file: .python-version
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - run: npm ci && npm run build
+        working-directory: frontend
+      - run: pip install -r requirements-e2e.txt
+        working-directory: backend
+      - run: python -m playwright install --with-deps chromium
+        working-directory: backend
+      - run: pytest e2e -q
+        working-directory: backend

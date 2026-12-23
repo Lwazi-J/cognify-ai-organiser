@@ -1,6 +1,6 @@
 # Cognify Low Level Design
 
-Version 1.6
+Version 1.7
 
 **Status:** Signed off
 
@@ -414,3 +414,4 @@ None.
 | 2026-12-23 | 1.4 | The week plan takes a week offset. | Phase 2 commit |
 | 2026-12-23 | 1.5 | Notes are read in the background. | Phase 4 commit |
 | 2026-12-23 | 1.6 | Added search by meaning. | Phase 5 commit |
+| 2026-12-23 | 1.7 | Added browser tests in `backend/e2e`, run by CI. The app's own sign-in runs, with Google's ends replaced; there is no test sign-in. | Phase 6 commit |
