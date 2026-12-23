@@ -195,12 +195,12 @@ Task
 
 | # | Existing/ New/ Change | Protocol | Component name | Repo | LLD | Epic/ Phase | User Story # | Description |
 |---|---|---|---|---|---|---|---|---|
-| 1 | New | Web | «Web app» cognify-web | cognify-ai-organiser | LLD_cognify-ai-organiser | 1 | All | React screens |
-| 2 | New | REST | «REST API» cognify-api | cognify-ai-organiser | LLD_cognify-ai-organiser | 1 | All | Python API and planner |
-| 3 | New | SQL | «SQLite» cognify-db | cognify-ai-organiser | LLD_cognify-ai-organiser | 1 | All | Per-user data |
-| 4 | Existing | OAuth 2.0 | Google sign-in | — (managed service) | LLD_cognify-ai-organiser | 1 | 1.5 | Identity and consent |
-| 5 | Existing | REST | Google Calendar API | — (managed service) | LLD_cognify-ai-organiser | 1 | 1.3 | Read events |
-| 6 | Existing | REST | Gemini API | — (managed service) | LLD_cognify-ai-organiser | 1 | 1.1, 1.4, 2.4 | Read notes, answer questions |
+| 1 | New | Web | «Web app» cognify-web | cognify-ai-organiser | [LLD](LLD.md) | 1 | All | React screens |
+| 2 | New | REST | «REST API» cognify-api | cognify-ai-organiser | [LLD](LLD.md) | 1 | All | Python API and planner |
+| 3 | New | SQL | «SQLite» cognify-db | cognify-ai-organiser | [LLD](LLD.md) | 1 | All | Per-user data |
+| 4 | Existing | OAuth 2.0 | Google sign-in | — (managed service) | [LLD](LLD.md) | 1 | 1.5 | Identity and consent |
+| 5 | Existing | REST | Google Calendar API | — (managed service) | [LLD](LLD.md) | 1 | 1.3 | Read events |
+| 6 | Existing | REST | Gemini API | — (managed service) | [LLD](LLD.md) | 1 | 1.1, 1.4, 2.4 | Read notes, answer questions |
 
 ### 6.1. Reuse evidence
 

@@ -2,7 +2,7 @@
 
 ## 1. Purpose & Baseline
 
-Cognify is a web app that turns notes, calendar events and timetables into a ranked plan for people who study, work or both. These screens are designed from [the BRS](Cognify_BRS.md). The design favours one obvious next action on each screen and shows the reason for every ranking.
+Cognify is a web app that turns notes, calendar events and timetables into a ranked plan for people who study, work or both. These screens are designed from [the BRS](../requirements/BRS.md). The design favours one obvious next action on each screen and shows the reason for every ranking.
 
 ## 2. Personas
 

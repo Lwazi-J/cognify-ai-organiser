@@ -34,8 +34,13 @@ cognify-ai-organiser/
 ├── frontend/
 │   ├── src/  (api.ts, App.tsx, pages/, components/)
 │   └── package.json
-├── samples/                   invented notes, results, timetables and a calendar file
+├── samples/
+│   ├── notes/                 three invented note sets and what the model returned
+│   └── calendar/              .ics file, class timetable, exam timetable image
 ├── docs/
+│   ├── requirements/          BRS.md
+│   ├── design/                UIUX.md, HLD.md, LLD.md
+│   └── ai/                    ai-log.md
 ├── .env.example
 └── README.md
 ```

@@ -1,7 +1,7 @@
 """Run the sample notes through the real model and record what came back.
 
 Usage, from backend/: python -m scripts.run_samples
-Needs GEMINI_API_KEY in backend/.env. Writes samples/results.md.
+Needs GEMINI_API_KEY in backend/.env. Writes samples/notes/results.md.
 """
 
 import sys
@@ -12,7 +12,7 @@ from app.config import BACKEND_DIR, load_settings
 from app.llm import GeminiClient, LlmError
 from app.services import notes
 
-SAMPLES = BACKEND_DIR.parent / "samples"
+SAMPLES = BACKEND_DIR.parent / "samples" / "notes"
 WRITTEN_ON = {
     "1-team-standup.txt": date(2026, 12, 14),
     "2-study-group.txt": date(2026, 12, 15),

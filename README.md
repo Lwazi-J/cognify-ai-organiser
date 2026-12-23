@@ -121,11 +121,11 @@ Browser tests of the main flows run the real app in a browser. Build the web app
 
 | Sample | What it is |
 |---|---|
-| [Team stand-up](samples/1-team-standup.txt) | Short work notes |
-| [Study group chat](samples/2-study-group.txt) | Chat messages about an assignment |
-| [Meeting transcript](samples/3-meeting-transcript.txt) | A transcript with an instruction planted in it |
+| [Team stand-up](samples/notes/1-team-standup.txt) | Short work notes |
+| [Study group chat](samples/notes/2-study-group.txt) | Chat messages about an assignment |
+| [Meeting transcript](samples/notes/3-meeting-transcript.txt) | A transcript with an instruction planted in it |
 
-[`samples/results.md`](samples/results.md) is what the real model returned after the server's checks. To try one, paste it under **Add note** and set "Written on" to the date in that file. To run all three again, from `backend/`: `.\.venv\Scripts\python -m scripts.run_samples`.
+[`samples/notes/results.md`](samples/notes/results.md) is what the real model returned after the server's checks. To try one, paste it under **Add note** and set "Written on" to the date in that file. To run all three again, from `backend/`: `.\.venv\Scripts\python -m scripts.run_samples`.
 
 What they showed:
 
@@ -133,7 +133,7 @@ What they showed:
 - The model is not the same on every run. "End of January" was read as a date on one run and left empty on others, which is why you review before saving.
 - Most replies took under 10 seconds; some took over 40.
 
-`samples/` also has an invented [exam timetable](samples/exam-timetable.png) with one end time deliberately unreadable, a [class timetable](samples/class-timetable.csv) and a [calendar file](samples/work-meetings.ics) (January 2027 events; only the next 60 days are imported). The real model read both timetables and left the unreadable time empty.
+`samples/calendar/` has an invented [exam timetable](samples/calendar/exam-timetable.png) with one end time deliberately unreadable, a [class timetable](samples/calendar/class-timetable.csv) and a [calendar file](samples/calendar/work-meetings.ics) (January 2027 events; only the next 60 days are imported). The real model read both timetables and left the unreadable time empty.
 
 ## Decisions, and why
 
@@ -155,7 +155,7 @@ What they showed:
 
 **To build it:** I used Claude Code. I set the direction and made the product calls: centring it on work and study, adding a Today plan with a bedtime, planning differently for students and employees, dropping a university portal integration, keeping it local, and asking for a redesign when the first interface was dull. The AI drafted the design documents, wrote the code and tests, and ran the checks. I set up the Google and Gemini accounts and approved each phase before it was committed.
 
-**How its work was checked:** server tests, lint and a web build; the sample notes run through the real model; and screens checked in a browser. The running record is in [`docs/ai-log.md`](docs/ai-log.md).
+**How its work was checked:** server tests, lint and a web build; the sample notes run through the real model; and screens checked in a browser. The running record is in [`docs/ai/ai-log.md`](docs/ai/ai-log.md).
 
 ## One place the AI got it wrong
 
@@ -199,8 +199,9 @@ backend/tests/       server tests
 backend/e2e/         browser tests of the main flows
 backend/scripts/     runs the sample notes through the model
 frontend/src/        React app: pages, components, api.ts
-samples/             invented notes and what the model returned
-docs/                requirements and design
+samples/notes/       invented notes and what the model returned
+samples/calendar/    invented calendar file and timetables
+docs/                requirements, design and AI log
 ```
 
-Design documents: [requirements](docs/Cognify_BRS.md), [screens](docs/Cognify_UIUX.md), [high-level design](docs/HLDs/HLD_Cognify.md), [low-level design](docs/LLDs/LLD_cognify-ai-organiser.md).
+Design documents: [requirements](docs/requirements/BRS.md), [screens](docs/design/UIUX.md), [high-level design](docs/design/HLD.md), [low-level design](docs/design/LLD.md).
