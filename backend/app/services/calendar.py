@@ -11,7 +11,7 @@ from ..auth import TOKEN_URL
 from ..config import Settings
 from ..db import connect
 from ..errors import ApiError
-from . import commitments
+from . import commitments, imports
 from . import profile as profiles
 
 EVENTS_URL = "https://www.googleapis.com/calendar/v3/calendars/primary/events"
@@ -98,6 +98,7 @@ def status(path: str, user_id: int) -> dict:
         "last_read_at": row["last_read_at"] if row else None,
         "upcoming": upcoming[:60],
         "clashes": commitments.clashes(upcoming),
+        "imports": imports.saved(path, user_id),
     }
 
 

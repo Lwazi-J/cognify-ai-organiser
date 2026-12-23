@@ -1,6 +1,6 @@
 # Cognify Low Level Design
 
-Version 1.0
+Version 1.2
 
 **Status:** Signed off
 
@@ -63,6 +63,7 @@ cognify-ai-organiser/
 | 1.4 | 1 | Timetables | `test_entry_without_date_is_rejected`, `test_exam_creates_task` |
 | 1.5 | 1 | Sign in | `test_user_cannot_read_other_users_rows`, `test_declined_calendar_still_signs_in` |
 | 1.6 | 1 | Calendar file | `test_reimport_adds_nothing`, `test_refresh_keeps_file_events` |
+| 1.7 | 1 | Remove an import | `test_removing_an_import_takes_only_what_it_added`, `test_another_user_cannot_remove_an_import` |
 | 2.1 | 2 | One list | `test_overdue_is_derived` |
 | 2.2 | 2 | Groups | `test_rename_moves_all_tasks` |
 | 2.3 | 2 | Source note | `test_source_link_absent_after_delete` |
@@ -106,12 +107,14 @@ Every table except `users` has `user_id`. Times are stored in UTC and shown in t
 | 2 | `profiles` | `user_id`, `kind` (student, employee, both), `work_days`, `work_start`, `work_end`, `sleep_hours` (8), `ready_hours` (1), `travel_hours` (1), `timezone` |
 | 3 | `google_tokens` | `user_id`, `refresh_token_enc`, `calendar_granted`, `last_read_at` |
 | 4 | `notes` | `id`, `text`, `written_on`, `title`, `summary`, `status`, `candidates_json`, `created_at` |
-| 5 | `tasks` | `id`, `title`, `owner`, `is_mine`, `category` (work, study), `group_name`, `due_at`, `due_phrase`, `priority` (high, medium, low), `estimate_hours` (null), `status` (open, done), `source` (note, exam, typed), `note_id` (null), `created_at` |
-| 6 | `commitments` | `id`, `title`, `starts_at`, `ends_at`, `all_day`, `kind` (event, class, exam), `source` (google, file), `group_name` |
-| 7 | `imports` | `id`, `type` (calendar, class, exam), `status`, `entries_json` |
+| 5 | `tasks` | `id`, `title`, `owner`, `is_mine`, `category` (work, study), `group_name`, `due_at`, `due_phrase`, `priority` (high, medium, low), `estimate_hours` (null), `status` (open, done), `source` (note, exam, typed), `note_id` (null), `import_id` (null), `created_at` |
+| 6 | `commitments` | `id`, `title`, `starts_at`, `ends_at`, `all_day`, `kind` (event, class, exam), `source` (google, file), `group_name`, `import_id` (null) |
+| 7 | `imports` | `id`, `type` (calendar, class, exam), `status` (preview, imported, discarded), `entries_json` |
 | 8 | `notes_fts` | SQLite FTS5 index over `notes.title` and `notes.text`, kept by triggers |
 
 `commitments` has a unique index on (`user_id`, `source`, `title`, `starts_at`, `ends_at`). Reads collapse rows that differ only by `source`, so an event from both sources shows once. `notes.id` is referenced by `tasks.note_id` with `ON DELETE SET NULL`; a task with `source = note` and no `note_id` shows "This note is no longer available".
+
+At start-up, a database made before `import_id` existed gains the column; its earlier rows stay empty there.
 
 ### 3.2 Model contracts
 
@@ -278,13 +281,14 @@ sequenceDiagram
 |---|---|---|---|
 | 1 | Calendar file | Parse with `icalendar`, expand repeats to 60 days, save preview, insert on confirm, ignoring duplicates | 400 naming accepted types |
 | 2 | Timetable | CSV and text are sent as text; PDF, JPG and PNG are sent as files to the model (call 2); preview, confirm; each exam also inserts a study task | 400 for other types or if no entries are found; 502 if the model fails |
-| 3 | Question | FTS5 search of the user's notes, top 5, model call 3, check ids | No match returns "Not found"; 502 if the model fails |
+| 3 | Remove an import | `DELETE /v1/imports/{id}` deletes the commitments and exam tasks carrying its `import_id` and marks it discarded; `GET /v1/calendar` lists the imports that still have entries | 404 if it is not the user's or was not imported |
+| 4 | Question | FTS5 search of the user's notes, top 5, model call 3, check ids | No match returns "Not found"; 502 if the model fails |
 
 ## 5. Messaging and notifications
 
 Not applicable: the component sends no notifications.
 
-## 6. NFRs (TBC2)
+## 6. NFRs
 
 | Stats | Value |
 |---|---|
@@ -343,7 +347,7 @@ Returned to the user as 4xx; logged only in debug mode.
 
 The component is stateful. Copy the database file to back it up.
 
-## 9. Security (TBC7)
+## 9. Security
 
 - OAuth authorisation code flow with state and PKCE.
 - Session in a signed, HttpOnly, SameSite=Lax cookie, Secure outside localhost.
@@ -357,7 +361,6 @@ The component is stateful. Copy the database file to back it up.
 | Signatory name | Role | Feedback | Status |
 |---|---|---|---|
 | Owner | Product Owner | Signed off in session, 2026-12-22 | **Approved** |
-| | Architect | | **Pending** |
 
 ## 11. TBC (To be confirmed)
 
@@ -397,4 +400,6 @@ None.
 
 | Date | Version | Change (ideally two sentences, at most three) | Commit |
 |---|---|---|---|
-| 2026-12-22 | 1.0 | First draft. | Not committed |
+| 2026-12-22 | 1.0 | First draft. | c673cbf |
+| 2026-12-22 | 1.1 | Updated to match the build: the model and its timeout, the planner rules, the transcript owner check and the folder layout. | 9fcdec5 |
+| 2026-12-23 | 1.2 | Added removing an import. | Remove-import commit |

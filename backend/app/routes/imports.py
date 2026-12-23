@@ -42,3 +42,8 @@ def confirm(
 ) -> dict:
     path = request.app.state.settings.database_path
     return imports.confirm(path, user["id"], import_id, body, _zone(request, user["id"]))
+
+
+@router.delete("/{import_id}", status_code=204)
+def remove(import_id: int, request: Request, user: dict = Depends(current_user)) -> None:
+    imports.remove(request.app.state.settings.database_path, user["id"], import_id)

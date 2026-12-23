@@ -247,7 +247,7 @@ States: "Not found in your notes"; two notes that disagree are both shown with t
 
 ### 5.8 Calendar and Review import
 
-Stories 1.3, 1.4, 1.6.
+Stories 1.3, 1.4, 1.6, 1.7.
 
 #### Wireframe
 
@@ -277,6 +277,7 @@ Stories 1.3, 1.4, 1.6.
 States:
 - **Permission missing or ended:** "Cognify cannot read your calendar. [ Reconnect ]". Events already read stay.
 - **Unreadable file:** the message names the file types accepted.
+- **Imported:** each import is listed with its type, number of entries, dates and first titles, with Remove. Removing asks for confirmation and says when study tasks go with it.
 
 ## 6. Colour Mask & Style Assets
 
@@ -336,11 +337,12 @@ On narrow screens the week shows as a list of days, and each review row becomes 
 
 | Date | Version | Change (ideally two sentences, at most three) | Commit |
 |---|---|---|---|
-| 2026-12-22 | 0.1 | First draft from the signed-off BRS. | Not committed |
-| 2026-12-22 | 0.2 | Added the task form and note deletion. | Not committed |
-| 2026-12-22 | 0.3 | Added night-shift sleep and scanned timetables. | Not committed |
-| 2026-12-22 | 0.4 | Adopted the logo, its dark theme and matching icons. | Not committed |
-| 2026-12-22 | 0.8 | The side navigation can be resized from 200 to 420 px by dragging or with the arrow keys, and the width is remembered. | Not committed |
-| 2026-12-22 | 0.7 | Added a light theme with a switch (dark stays the default) and a faint logo watermark. Light text colours are darkened to keep contrast. | Not committed |
-| 2026-12-22 | 0.6 | Week shows today to Sunday without previous or next arrows. The list of saved notes is on the Ask screen. | Not committed |
-| 2026-12-22 | 0.5 | Redesigned the layout: side navigation from 701 px, bottom navigation below it, and Today led by a "Do this first" card, a bedtime panel and a timeline. Screens not yet built are left out of the navigation. | Not committed |
+| 2026-12-22 | 0.1 | First draft from the signed-off BRS. | c673cbf |
+| 2026-12-22 | 0.2 | Added the task form and note deletion. | c673cbf |
+| 2026-12-22 | 0.3 | Added night-shift sleep and scanned timetables. | c673cbf |
+| 2026-12-22 | 0.4 | Adopted the logo, its dark theme and matching icons. | c673cbf |
+| 2026-12-22 | 0.5 | Redesigned the layout: side navigation from 701 px, bottom navigation below it, and Today led by a "Do this first" card, a bedtime panel and a timeline. Screens not yet built are left out of the navigation. | 2b5e8f3 |
+| 2026-12-22 | 0.6 | Week shows today to Sunday without previous or next arrows. The list of saved notes is on the Ask screen. | 40ca82d |
+| 2026-12-22 | 0.7 | Added a light theme with a switch (dark stays the default) and a faint logo watermark. Light text colours are darkened to keep contrast. | 40ca82d |
+| 2026-12-22 | 0.8 | The side navigation can be resized from 200 to 420 px by dragging or with the arrow keys, and the width is remembered. | 9fcdec5 |
+| 2026-12-23 | 0.9 | Calendar lists imports and can remove one. | Remove-import commit |

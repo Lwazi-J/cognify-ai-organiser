@@ -58,6 +58,7 @@ CREATE TABLE IF NOT EXISTS tasks (
     status         TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open', 'done')),
     source         TEXT NOT NULL CHECK (source IN ('note', 'exam', 'typed')),
     note_id        INTEGER REFERENCES notes(id) ON DELETE SET NULL,
+    import_id      INTEGER REFERENCES imports(id),
     created_at     TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -71,6 +72,7 @@ CREATE TABLE IF NOT EXISTS commitments (
     kind       TEXT NOT NULL CHECK (kind IN ('event', 'class', 'exam')),
     source     TEXT NOT NULL CHECK (source IN ('google', 'file')),
     group_name TEXT,
+    import_id  INTEGER REFERENCES imports(id),
     UNIQUE (user_id, source, title, starts_at, ends_at)
 );
 
@@ -99,6 +101,12 @@ CREATE TRIGGER IF NOT EXISTS notes_fts_update AFTER UPDATE ON notes BEGIN
 END;
 """
 
+# Columns added after the first release. A database made before them gets them at start-up.
+ADDED_COLUMNS = [
+    ("commitments", "import_id", "INTEGER REFERENCES imports(id)"),
+    ("tasks", "import_id", "INTEGER REFERENCES imports(id)"),
+]
+
 
 @contextmanager
 def connect(path: str) -> Iterator[sqlite3.Connection]:
@@ -116,3 +124,7 @@ def connect(path: str) -> Iterator[sqlite3.Connection]:
 def init_db(path: str) -> None:
     with connect(path) as connection:
         connection.executescript(SCHEMA)
+        for table, column, definition in ADDED_COLUMNS:
+            present = [row["name"] for row in connection.execute(f"PRAGMA table_info({table})")]
+            if column not in present:
+                connection.execute(f"ALTER TABLE {table} ADD COLUMN {column} {definition}")

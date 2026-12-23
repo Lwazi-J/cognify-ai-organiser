@@ -213,17 +213,53 @@ def confirm(path: str, user_id: int, import_id: int, body: ImportConfirmation, z
             stored = json.loads(row["entries_json"])
             for index in set(body.keep):
                 if 0 <= index < len(stored):
-                    added += commitments.add(db, user_id, stored[index], "file")
+                    added += commitments.add(db, user_id, stored[index], "file", import_id)
         else:
             for entry in body.entries:
                 for day, item in _timetable_commitments(row["type"], entry, body.repeat_until, zone):
-                    new = commitments.add(db, user_id, item, "file")
+                    new = commitments.add(db, user_id, item, "file", import_id)
                     added += new
                     if new and row["type"] == "exam":
                         title = f"Prepare for {item['title']}"[:300]
                         task = TaskFields(
                             title=title, category="study", group_name=item["group_name"], due_at=day
                         )
-                        tasks.insert(db, user_id, task, source="exam")
+                        tasks.insert(db, user_id, task, source="exam", import_id=import_id)
                         exam_tasks += 1
     return {"added": added, "tasks": exam_tasks}
+
+
+def saved(path: str, user_id: int) -> list[dict]:
+    """Imports whose entries are still there, newest first."""
+    with connect(path) as db:
+        rows = db.execute(
+            """SELECT i.id, i.type, c.title, c.starts_at
+               FROM imports i JOIN commitments c ON c.import_id = i.id AND c.user_id = i.user_id
+               WHERE i.user_id = ? ORDER BY i.id DESC, c.starts_at, c.title""",
+            (user_id,),
+        ).fetchall()
+    found: dict[int, dict] = {}
+    for row in rows:
+        item = found.setdefault(
+            row["id"],
+            {"id": row["id"], "type": row["type"], "count": 0, "titles": [], "first": row["starts_at"]},
+        )
+        item["count"] += 1
+        item["last"] = row["starts_at"]
+        if row["title"] not in item["titles"]:
+            item["titles"].append(row["title"])
+    return list(found.values())
+
+
+def remove(path: str, user_id: int, import_id: int) -> None:
+    """Remove the bookings and exam tasks that one import added."""
+    with connect(path) as db:
+        row = db.execute(
+            "SELECT 1 FROM imports WHERE id = ? AND user_id = ? AND status = 'imported'",
+            (import_id, user_id),
+        ).fetchone()
+        if not row:
+            raise ApiError(404, "not_found", "That import does not exist.")
+        for table in ("commitments", "tasks"):
+            db.execute(f"DELETE FROM {table} WHERE import_id = ? AND user_id = ?", (import_id, user_id))
+        db.execute("UPDATE imports SET status = 'discarded' WHERE id = ?", (import_id,))

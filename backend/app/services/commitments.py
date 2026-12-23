@@ -19,13 +19,13 @@ def day_range(start: date, end: date) -> tuple[str, str]:
     return f"{start.isoformat()}T00:00:00", f"{end.isoformat()}T00:00:00"
 
 
-def add(db, user_id: int, entry: dict, source: str) -> bool:
+def add(db, user_id: int, entry: dict, source: str, import_id: int | None = None) -> bool:
     """Insert unless this source already has it. True when a row was added."""
     return bool(
         db.execute(
             """INSERT OR IGNORE INTO commitments
-                   (user_id, title, starts_at, ends_at, all_day, kind, source, group_name)
-               VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
+                   (user_id, title, starts_at, ends_at, all_day, kind, source, group_name, import_id)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)""",
             (
                 user_id,
                 entry["title"][:200],
@@ -35,6 +35,7 @@ def add(db, user_id: int, entry: dict, source: str) -> bool:
                 entry.get("kind", "event"),
                 source,
                 entry.get("group_name"),
+                import_id,
             ),
         ).rowcount
     )

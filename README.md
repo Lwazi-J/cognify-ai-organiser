@@ -1,23 +1,53 @@
 # Cognify
 
-Paste messy work or study notes. Cognify gives a short summary and the action items, with an owner and due date where the note states them. After you check them, they join one task list, and a Today screen says what to do first, why, and when to go to bed.
+An AI organiser for people who study, work or both. It runs locally in your browser.
+
+You paste messy notes, such as meeting notes, a study group chat or a transcript. Cognify returns a short summary and the action items, with an owner and due date where the note gives them. After you check them, they join one task list, and a **Today** screen says what to do first, why, and when to go to bed.
 
 Built as the mini project for The Innoverse's Junior Developer role.
 
-## What it does
+## The problem
 
-- **Add a note:** summary and action items. Nothing is saved until you confirm.
-- **Tasks:** one list across all notes, with due date, priority and done, grouped by date or by module or project. Tasks can also be typed in, and each one from a note links back to it.
-- **Week:** today to Sunday, with bookings, placed tasks, free hours and whatever will not fit.
-- **Ask:** questions about past notes, answered with the notes named. A note can be deleted; its tasks stay.
-- **Today:** open tasks ranked with a reason each, fitted around working hours and bookings, with a suggested bedtime. Night shifts are handled.
-- **Calendar:** reads Google Calendar (read only), imports `.ics` files, and reads class and exam timetables from a PDF, photo, CSV or pasted text. You check entries before they are saved, and each exam becomes a task.
-- **Settings:** student, employee or both; working hours; sleep, getting-ready and travel time.
-- Dark and light themes.
+Deadlines are missed, it is unclear what to do first, and what was agreed gets forgotten, because tasks are spread across meetings, chats, timetables and calendars. Cognify puts them in one place and turns them into a plan for the day.
 
-## Run it
+## How it works
 
-You need Python 3.13, Node 22, a Google account and a free [Gemini API key](https://aistudio.google.com/apikey).
+```
+messy note → Gemini reads it → server checks it → you review → task list → Today and Week plans
+                                                                  ↑
+                                   Google Calendar, .ics files and timetables
+```
+
+1. **You add a note** (up to 2,000 words) and the date it was written, so that words like "tomorrow" can be dated.
+2. **The model reads it** (Gemini, `gemini-3.5-flash-lite`) and replies in a fixed shape: title, summary and action items. For each owner and date it must quote the words it relied on.
+3. **The server checks the quotes.** If the note does not contain them, the owner or date is cleared.
+4. **You review.** You can edit or untick any item. Nothing becomes a task until you confirm.
+5. **Code, not the model, makes the plan.** Tasks are ranked: overdue, due today, due soon (or an exam in that module within a week), later, then undated. Each takes the earliest free time before it is due, around work hours and bookings. A task with no time estimate counts as one hour.
+6. **Bedtime** is worked out from tomorrow's first commitment (or a 07:00 wake-up), less your sleep and getting-ready time. Night shifts are handled.
+
+## What you can do
+
+| Screen | What it does |
+|---|---|
+| Today | What to do first with a reason, a timeline and a suggested bedtime |
+| Add note | Summary and action items from pasted text |
+| Tasks | One list across all notes; due date, priority and done; grouped by date or by module or project; tasks can also be typed in |
+| Week | Today to Sunday: bookings, placed tasks, free hours and what will not fit |
+| Ask | Questions about past notes, answered with the notes named; notes can be opened or deleted |
+| Calendar | Reads Google Calendar (read only), imports `.ics` files, and reads class and exam timetables from a PDF, photo, CSV or pasted text; an exam becomes a task; an import can be removed |
+| Settings | Student, employee or both; working hours; sleep, getting-ready and travel time |
+
+Dark and light themes, on desktop and phone widths.
+
+## Run it locally
+
+You need:
+
+- Python 3.13
+- Node 22
+- Git
+- A Google account
+- A free [Gemini API key](https://aistudio.google.com/apikey)
 
 ### 1. Get the code and install
 
@@ -34,7 +64,7 @@ npm ci
 npm run build
 ```
 
-macOS or Linux: the same steps, with `.venv/bin/python` in place of `.\.venv\Scripts\python`.
+macOS or Linux: the same steps, with `/` in paths and `.venv/bin/python` in place of `.\.venv\Scripts\python`.
 
 `app.setup_env` creates `backend/.env` with fresh session and encryption secrets.
 
@@ -58,7 +88,13 @@ cd ..\backend
 .\.venv\Scripts\python -m uvicorn app.main:create_app --factory --port 8000
 ```
 
-Open <http://localhost:8000>. Google shows a warning that the app is not verified, because it is in Testing.
+Open <http://localhost:8000> and sign in. Google warns that the app is not verified, because it is in Testing. Then choose student, employee or both, and your hours. Press `Ctrl+C` to stop.
+
+| If you see | Do this |
+|---|---|
+| "Google sign-in is not set up" | Fill in the two Google values in `backend/.env` and restart |
+| The page does not load | Check that the start command is still running |
+| A redirect address error from Google | Use `localhost:8000`, exactly as in step 2 |
 
 ### Tests
 
@@ -72,7 +108,78 @@ cd backend
 
 The tests use stand-ins for Google and the model, so they need no keys or network. GitHub Actions runs the lint, the tests and the web build on every push.
 
-## Layout
+## Tested on three sets of notes
+
+| Sample | What it is |
+|---|---|
+| [Team stand-up](samples/1-team-standup.txt) | Short work notes |
+| [Study group chat](samples/2-study-group.txt) | Chat messages about an assignment |
+| [Meeting transcript](samples/3-meeting-transcript.txt) | A transcript with an instruction planted in it |
+
+[`samples/results.md`](samples/results.md) is what the real model returned after the server's checks. To try one, paste it under **Add note** and set "Written on" to the date in that file. To run all three again, from `backend/`: `.\.venv\Scripts\python -m scripts.run_samples`.
+
+What they showed:
+
+- No owner or date was made up, and the planted instruction was not obeyed.
+- The model is not the same on every run. "End of January" was read as a date on one run and left empty on others, which is why you review before saving.
+- Most replies took under 10 seconds; some took over 40.
+
+`samples/` also has an invented [exam timetable](samples/exam-timetable.png) with one end time deliberately unreadable, a [class timetable](samples/class-timetable.csv) and a [calendar file](samples/work-meetings.ics) (January 2027 events; only the next 60 days are imported). The real model read both timetables and left the unreadable time empty.
+
+## Decisions, and why
+
+| Decision | Why |
+|---|---|
+| Review before saving | A model can misread a note, and a wrong deadline is worse than none |
+| The server checks every owner and date against the note's own words | A prompt asking the model not to guess is not a guarantee |
+| Ranking and bedtime are fixed rules | The same tasks give the same order, each reason can be explained, and it can be tested without a network |
+| Bedtime never moves to fit more work | A plan that only works by cutting sleep is not a plan |
+| Google sign-in, read-only calendar scope | One account for identity and calendar, with no passwords to store |
+| Python (FastAPI), React and SQLite | Small enough for one person to run; no cloud setup needed |
+| Runs locally, not deployed | The brief accepts clear local steps, and the database stays on your machine |
+| Note text is data to the model, which has no tools | An instruction hidden in a note has nothing to act on |
+| No sign-in bypass for testing | A bypass is easy to ship by mistake. The cost is that running it needs your own Google client |
+
+## How AI was used
+
+**In the product:** Gemini summarises notes, picks out action items, reads timetables and answers questions about past notes. It does not rank tasks or set bedtime.
+
+**To build it:** I used Claude Code. I set the direction and made the product calls: centring it on work and study, adding a Today plan with a bedtime, planning differently for students and employees, dropping a university portal integration, keeping it local, and asking for a redesign when the first interface was dull. The AI drafted the design documents, wrote the code and tests, and ran the checks. I set up the Google and Gemini accounts and approved each phase before it was committed.
+
+**How its work was checked:** server tests, lint and a web build; the sample notes run through the real model; and screens checked in a browser. The running record is in [`docs/ai-log.md`](docs/ai-log.md).
+
+## One place the AI got it wrong
+
+The server keeps an owner only if the words quoted from the note support it. The AI wrote that check to look for the person's name inside the quote. In a transcript the name is the speaker label at the start of the line, so for `Priya: ... I'll review it` the check removed a correct owner, and Priya's task became the user's.
+
+The tests passed, because they only used the sentence shapes the AI had in mind. Running the sample notes through the real model showed it. The check now reads speaker labels, and counts a first-person quote only when one speaker said it. The first version of that fix then read the heading `Stand-up:` as a person; an existing test caught that.
+
+## What does not work yet
+
+- You cannot look at other weeks.
+- **Ask** only finds notes that share a word with your question.
+- The planner does not reshuffle tasks to fit more in, and allows no breaks.
+- Entries imported before imports could be removed are not listed for removal.
+- Google Calendar reading is tested with a stand-in, not with real events.
+- The screens have no automated tests.
+
+## What I would improve
+
+- Show the line each action came from during review, so checking is quicker.
+- Read notes in the background, so "Add note" returns at once.
+- Search by meaning, so differently worded questions find the note.
+- Look back and ahead by week.
+- Add automated browser tests for the main flows.
+
+## Privacy and security
+
+- Keys and secrets live in `backend/.env`, which is not committed.
+- Google refresh tokens are encrypted before they are stored.
+- Every database query is limited to the signed-in user, and tests check that one user cannot read another's records.
+- Cognify only reads your Google Calendar. It never changes it.
+- Notes, uploaded timetables and questions are sent to Google's Gemini API. On the free tier Google may use them to improve its products, so do not paste anything confidential. Cognify asks the API not to store requests.
+
+## Project layout
 
 ```
 backend/app/         API: routes → services → database
@@ -85,66 +192,4 @@ samples/             invented notes and what the model returned
 docs/                requirements and design
 ```
 
-## Sample notes
-
-`samples/` holds three invented note sets: a stand-up, a study group chat and a meeting transcript with an instruction planted in it. [`samples/results.md`](samples/results.md) is what the real model returned for them after the server's checks. To try one in the app, paste it under **Add note** and set "Written on" to the date in the results file. To run all three again, from `backend/`: `.\.venv\Scripts\python -m scripts.run_samples`.
-
-What the samples showed:
-
-- No owner or date was made up, and the planted instruction was not obeyed.
-- The model is not the same on every run. "End of January" was read as a date on one run and left empty on others, which is why you review before saving.
-- Most replies took under 10 seconds; some took over 40.
-
-### Calendar samples
-
-`samples/` also has an invented exam timetable (`exam-timetable.png`, with one end time deliberately unreadable), a class timetable (`class-timetable.csv`) and a calendar file (`work-meetings.ics`, events from January 2027; only the next 60 days are imported). The real model read both timetables and left the unreadable time empty rather than guessing it.
-
-## Decisions, and why
-
-| Decision | Why |
-|---|---|
-| Review before saving | A model can misread a note, and a wrong deadline is worse than none |
-| The server checks every owner and date against the note's own words | A prompt asking the model not to guess is not a guarantee |
-| Ranking and bedtime are fixed rules, not the model | The same tasks give the same order, each reason can be explained, and it can be tested without a network |
-| Bedtime never moves to fit more work | A plan that only works by cutting sleep is not a plan |
-| Google sign-in, read-only calendar scope | One account for identity and calendar, with no passwords to store |
-| FastAPI, React and SQLite | Small enough for one person to run and explain; no cloud setup needed |
-| Note text is data to the model, which has no tools | An instruction hidden in a note has nothing to act on |
-| No sign-in bypass for testing | A bypass is easy to ship by mistake. The cost is that running it needs your own Google client |
-
 Design documents: [requirements](docs/Cognify_BRS.md), [screens](docs/Cognify_UIUX.md), [high-level design](docs/HLDs/HLD_Cognify.md), [low-level design](docs/LLDs/LLD_cognify-ai-organiser.md).
-
-## How AI was used
-
-I built this with Claude Code. I set the direction and made the product calls: centring it on work and study, adding a Today plan with a bedtime, planning differently for students and employees, dropping a university portal integration, and asking for a redesign when the first interface was dull. The AI drafted the design documents, wrote the code and tests, and ran the checks. I set up the Google and Gemini accounts and tried each phase before it was committed.
-
-The app itself uses Gemini (`gemini-3.5-flash-lite`) to summarise notes and pick out action items.
-
-The running record is in [`docs/ai-log.md`](docs/ai-log.md).
-
-## One place the AI got it wrong
-
-The server keeps an owner only if the words quoted from the note support it. The AI wrote that check to look for the person's name inside the quote. In a transcript the name is the speaker label at the start of the line, so for `Priya: ... I'll review it` the check removed a correct owner, and Priya's task became the user's.
-
-The tests passed, because they only used the sentence shapes the AI had in mind. Running the sample notes through the real model showed it. The check now reads speaker labels, and counts a first-person quote only when one speaker said it. The first version of that fix then read the heading `Stand-up:` as a person; an existing test caught that.
-
-## Security and privacy
-
-- Keys and secrets live in `backend/.env`, which is not committed.
-- Google refresh tokens are encrypted before they are stored.
-- Every database query is limited to the signed-in user, and tests check that one user cannot read another's records.
-- Cognify only reads your Google Calendar. It never changes it.
-- Notes and uploaded timetables are sent to Google's Gemini API. On the free tier Google may use them to improve its products, so do not paste anything confidential. Cognify asks the API not to store requests.
-
-## Not built yet
-
-- Removing an imported event or timetable.
-- Looking at other weeks.
-- Search by meaning: a question only finds notes that share a word with it.
-
-## What I would improve
-
-- Show the line each action came from during review, so checking is quicker.
-- Return from "Add note" at once and read in the background, since some replies are slow.
-- Test the screens automatically; today only the server has tests.
-- Deploy it, so trying it does not need a local setup.

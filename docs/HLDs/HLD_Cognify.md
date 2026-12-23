@@ -248,7 +248,7 @@ The repository is a standalone public submission and takes no code from other re
 
 Not applicable: the application sends no email or notifications, and has no operations team.
 
-## 9. NFRs (TBC2)
+## 9. NFRs
 
 | Stats | Value |
 |---|---|
@@ -344,7 +344,7 @@ Failures of Google or the model return a 502 response with a plain message; stor
 | DR Strategy | Copy of the database file | |
 | Multi-region DR | None | |
 
-## 16. Security (TBC7)
+## 16. Security
 
 - Sign-in uses Google OAuth 2.0 with state and PKCE; no password is seen or stored.
 - Calendar permission is read only and can be declined.
@@ -360,7 +360,6 @@ Failures of Google or the model return a 502 response with a plain message; stor
 | Signatory name | Role | Feedback | Status |
 |---|---|---|---|
 | Owner | Product Owner | Signed off in session, 2026-12-22 | **Approved** |
-| | Architect | | **Pending** |
 
 ## 18. TBC (To be confirmed)
 
@@ -396,4 +395,4 @@ None.
 
 | Date | Version | Change (ideally two sentences, at most three) | Commit |
 |---|---|---|---|
-| 2026-12-22 | 1.0 | First draft. | Not committed |
+| 2026-12-22 | 1.0 | First draft. | c673cbf |

@@ -78,11 +78,20 @@ export type Note = NoteSummary & { text: string };
 export type Answer = { found: boolean; answer: string; sources: Omit<NoteSummary, "summary">[] };
 
 export type CalendarEntry = { title: string; starts_at: string; ends_at: string; all_day: boolean };
+export type SavedImport = {
+  id: number;
+  type: ImportKind;
+  count: number;
+  titles: string[];
+  first: string;
+  last: string;
+};
 export type CalendarState = {
   connected: boolean;
   last_read_at: string | null;
   upcoming: CalendarEntry[];
   clashes: string[];
+  imports: SavedImport[];
 };
 export type TimetableEntry = {
   title: string;
@@ -158,6 +167,7 @@ export function readImport(kind: ImportKind, file: File | undefined, text: strin
   return send<Preview>("POST", "/v1/imports/timetable", form);
 }
 
+export const removeImport = (id: number) => send<void>("DELETE", `/v1/imports/${id}`);
 export const confirmImport = (
   id: number,
   body: { keep?: number[]; entries?: TimetableEntry[]; repeat_until?: string | null },

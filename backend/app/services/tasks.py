@@ -22,11 +22,13 @@ def present(row) -> dict:
     return task
 
 
-def insert(db, user_id: int, task: TaskFields, source: str, note_id: int | None = None) -> int:
+def insert(
+    db, user_id: int, task: TaskFields, source: str, note_id: int | None = None, import_id: int | None = None
+) -> int:
     return db.execute(
         """INSERT INTO tasks (user_id, title, owner, is_mine, category, group_name, due_at,
-                              due_phrase, priority, estimate_hours, source, note_id)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                              due_phrase, priority, estimate_hours, source, note_id, import_id)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
         (
             user_id,
             task.title,
@@ -40,6 +42,7 @@ def insert(db, user_id: int, task: TaskFields, source: str, note_id: int | None 
             task.estimate_hours,
             source,
             note_id,
+            import_id,
         ),
     ).lastrowid
 

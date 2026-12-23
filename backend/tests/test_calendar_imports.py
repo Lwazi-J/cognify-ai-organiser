@@ -4,6 +4,7 @@ from datetime import date, timedelta
 import pytest
 from fastapi.testclient import TestClient
 
+from app.db import connect, init_db
 from app.services import calendar
 
 APP = {"X-Cognify": "1"}
@@ -157,3 +158,51 @@ def test_another_users_import_is_not_found(app, alice, google):
     google.who = "bob"
     google.sign_in(bob)
     assert confirm(bob, preview["id"], keep=[0]).status_code == 404
+
+
+def saved(client):
+    return client.get("/v1/calendar").json()["imports"]
+
+
+def remove(client, import_id):
+    return client.delete(f"/v1/imports/{import_id}", headers=APP)
+
+
+def test_removing_an_import_takes_only_what_it_added(app, alice, events):
+    alice.post("/v1/calendar/refresh", headers=APP)
+    dentist = upload(alice, ics(("Dentist", "1100", "1200", ""))).json()
+    confirm(alice, dentist["id"], keep=[0])
+    app.state.llm.entries = [entry("Databases exam", date=str(DAY), start="13:00", end="15:00")]
+    exams = alice.post("/v1/imports/timetable", data={"kind": "exam", "text": "x"}, headers=APP).json()
+    confirm(alice, exams["id"], entries=exams["entries"])
+    alice.post("/v1/tasks", json={"title": "Buy milk", "category": "study"}, headers=APP)
+
+    assert [item["id"] for item in saved(alice)] == [exams["id"], dentist["id"]]
+    assert remove(alice, exams["id"]).status_code == 204
+    assert sorted(titles(alice)) == ["Dentist", "Holiday", "Team meeting"]
+    assert [t["title"] for t in alice.get("/v1/tasks").json()] == ["Buy milk"]
+    assert [item["id"] for item in saved(alice)] == [dentist["id"]]
+    assert remove(alice, exams["id"]).status_code == 404
+
+
+def test_another_user_cannot_remove_an_import(app, alice, google):
+    preview = upload(alice, ics(("Dentist", "0900", "1000", ""))).json()
+    confirm(alice, preview["id"], keep=[0])
+    bob = TestClient(app, follow_redirects=False)
+    google.who = "bob"
+    google.sign_in(bob)
+    assert remove(bob, preview["id"]).status_code == 404
+    assert saved(bob) == [] and titles(alice) == ["Dentist"]
+
+
+def test_an_older_database_gains_the_new_columns(tmp_path):
+    path = str(tmp_path / "old.db")
+    init_db(path)
+    with connect(path) as db:
+        for table in ("commitments", "tasks"):
+            db.execute(f"ALTER TABLE {table} DROP COLUMN import_id")
+    init_db(path)
+    init_db(path)
+    with connect(path) as db:
+        for table in ("commitments", "tasks"):
+            assert "import_id" in [row["name"] for row in db.execute(f"PRAGMA table_info({table})")]

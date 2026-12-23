@@ -1,8 +1,8 @@
-import { RefreshCw, TriangleAlert, Upload } from "lucide-react";
+import { RefreshCw, Trash2, TriangleAlert, Upload } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import {
-  confirmImport, getCalendar, readImport, refreshCalendar,
-  type CalendarEntry, type CalendarState, type ImportKind, type Preview, type TimetableEntry,
+  confirmImport, getCalendar, readImport, refreshCalendar, removeImport,
+  type CalendarEntry, type CalendarState, type ImportKind, type Preview, type SavedImport, type TimetableEntry,
 } from "../api";
 
 const KINDS: { value: ImportKind; label: string }[] = [
@@ -88,6 +88,16 @@ export default function Calendar() {
         `Added ${result.added} to your calendar` +
           (result.tasks ? ` and ${result.tasks} to your tasks.` : "."),
       );
+      await load();
+    });
+  }
+
+  function remove(item: SavedImport) {
+    const extra = item.type === "exam" ? " and the study tasks made from them" : "";
+    if (!window.confirm(`Remove ${item.count} imported ${item.count === 1 ? "entry" : "entries"}${extra}?`)) return;
+    run("remove", async () => {
+      await removeImport(item.id);
+      setDone("Import removed.");
       await load();
     });
   }
@@ -228,6 +238,30 @@ export default function Calendar() {
           </button>
         </div>
       </form>
+
+      {state?.imports.length ? (
+        <>
+          <h3>Imported</h3>
+          <ul className="agenda">
+            {state.imports.map((item) => (
+              <li key={item.id} className="card imported">
+                <div>
+                  <strong>{KINDS.find((option) => option.value === item.type)?.label}</strong>
+                  <p className="muted small">
+                    {item.count} {item.count === 1 ? "entry" : "entries"}, {dayOf(item.first)}
+                    {dayOf(item.last) !== dayOf(item.first) && ` to ${dayOf(item.last)}`}
+                    {": "}
+                    {item.titles.slice(0, 3).join(", ")}{item.titles.length > 3 ? "…" : ""}
+                  </p>
+                </div>
+                <button type="button" className="ghost" onClick={() => remove(item)} disabled={!!busy}>
+                  <Trash2 size={18} aria-hidden="true" />Remove
+                </button>
+              </li>
+            ))}
+          </ul>
+        </>
+      ) : null}
 
       <h3>Coming up</h3>
       {state?.clashes.length ? (

@@ -291,6 +291,7 @@ flowchart LR
 | Bring in Google Calendar (owner) | Story 1.3 | High |
 | Bring in calendar events from an uploaded file (owner) | Story 1.6 | High |
 | Bring in class and exam timetables (owner) | Story 1.4 | High |
+| Remove an imported file or timetable (owner) | Story 1.7 | Medium |
 | Group work by module or project (owner) | Story 2.2 | Medium |
 
 ---
@@ -506,6 +507,35 @@ Every write is validated, and nothing extracted by the AI model is stored as a t
 - [ ] An event with the same title, start and end from both sources appears once.
 - [ ] A Google refresh does not remove events imported from a file.
 - [ ] Error messages MUST be clear and actionable.
+
+---
+
+#### Story 1.7: Remove an import
+
+**Feature:** Calendar
+
+**As a** user,
+**I want** to remove a file or timetable I imported,
+**So that** a wrong or outdated import does not shape my plan.
+
+**Pre-conditions**: The user is signed in and has imported entries.
+
+**Positive Scenario**:
+1. The user chooses to remove an import.
+2. Cognify asks the user to confirm.
+3. The entries it added, and any exam tasks made from them, are removed.
+
+**Negative Scenario**:
+1. The user cancels.
+2. Nothing is removed.
+
+**Edge Case**:
+1. Entries imported before this feature cannot be traced to an import and are not listed.
+2. An entry that was also in a later file belongs to the first import; importing the later file again restores it.
+
+**Acceptance Criteria**:
+- [ ] Removing an import leaves other imports, Google events and typed tasks unchanged.
+- [ ] A user cannot remove another user's import.
 
 ---
 
@@ -738,7 +768,7 @@ Every write is validated, and nothing extracted by the AI model is stored as a t
 **I want** a suggested bedtime,
 **So that** I rest enough for tomorrow.
 
-**Pre-conditions**: The user has a sleep target and a getting-ready time (proposed defaults: 8 hours and 1 hour).
+**Pre-conditions**: The user has a sleep target and a getting-ready time (defaults: 8 hours and 1 hour).
 
 **Positive Scenario**:
 1. Cognify finds tomorrow's first commitment.
@@ -836,7 +866,7 @@ Every write is validated, and nothing extracted by the AI model is stored as a t
 | Decision 4 | Each user signs in with a Google account and sees only their own data; the user is a student, an employee or both | Sign-in gives access to the user's calendar | Owner, 22 December 2026 | All stories | BRS | Accepted |
 | Decision 5 | Questions about past notes are included | The user needs to find what was agreed | Owner, 22 December 2026 | Story 2.4 | BRS | Accepted |
 | Decision 6 | The profile sets how hours are arranged | Students and employees have different free time | Owner, 22 December 2026 | Story 3.1, 3.3, 3.4 | BRS | Accepted |
-| Decision 7 | Defaults of 8 hours of sleep, 1 hour to get ready and 1 hour to get home, changeable by the user | A plan needs a starting value | Analyst | Story 3.2, 3.3 | BRS | Proposed |
+| Decision 7 | Defaults of 8 hours of sleep, 1 hour to get ready and 1 hour to get home, changeable by the user | A plan needs a starting value | Owner, 22 December 2026 | Story 3.2, 3.3 | BRS | Accepted |
 | Decision 8 | The app is submitted as local run steps with a demo video | No hosting is needed | Owner, 22 December 2026 | All stories | HLD | Accepted |
 | Decision 9 | Night-shift workers sleep when they get home, and their plan starts when they wake | Their day does not follow office hours | Owner, 22 December 2026 | Story 3.1, 3.2 | BRS | Accepted |
 | Decision 10 | Timetables are read from text, files, scans and photographs | Students receive them in all these forms | Owner, 22 December 2026 | Story 1.4 | BRS | Accepted |
@@ -929,10 +959,11 @@ None.
 
 | Date | Version | Change (ideally two sentences, at most three) | Commit |
 |---|---|---|---|
-| 2026-12-22 | 0.1 | First draft from the approved BRS tree. | Not committed |
-| 2026-12-22 | 0.2 | Student portal connection removed from scope. | Not committed |
-| 2026-12-22 | 0.3 | Added the user profile, week view and questions about past notes. | Not committed |
-| 2026-12-22 | 0.4 | Added Google sign-in; calendar events are now read from Google Calendar. | Not committed |
-| 2026-12-22 | 0.5 | Calendar events can also be imported from an uploaded file. | Not committed |
-| 2026-12-22 | 0.6 | Added adding and editing tasks with time estimates, and deleting a note. | Not committed |
-| 2026-12-22 | 0.7 | Set the night-shift sleep rule, scanned timetables and local submission. | Not committed |
+| 2026-12-22 | 0.1 | First draft from the approved BRS tree. | c673cbf |
+| 2026-12-22 | 0.2 | Student portal connection removed from scope. | c673cbf |
+| 2026-12-22 | 0.3 | Added the user profile, week view and questions about past notes. | c673cbf |
+| 2026-12-22 | 0.4 | Added Google sign-in; calendar events are now read from Google Calendar. | c673cbf |
+| 2026-12-22 | 0.5 | Calendar events can also be imported from an uploaded file. | c673cbf |
+| 2026-12-22 | 0.6 | Added adding and editing tasks with time estimates, and deleting a note. | c673cbf |
+| 2026-12-22 | 0.7 | Set the night-shift sleep rule, scanned timetables and local submission. | c673cbf |
+| 2026-12-23 | 0.8 | Added removing an import (Story 1.7). | Remove-import commit |
