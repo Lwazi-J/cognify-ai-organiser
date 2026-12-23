@@ -1,6 +1,6 @@
 # Cognify Low Level Design
 
-Version 1.3
+Version 1.4
 
 **Status:** Signed off
 
@@ -157,7 +157,7 @@ Server checks:
 
 The getting-ready time before a shift, and the travel time after a night shift, are not offered as free time. Work time includes a night shift that falls inside the plan. A work task with no work time before the next sleep is marked as waiting for work hours. The screen puts forward the task that can be started soonest and lists the rest in rank order.
 
-The Today plan covers from now, or from waking, to the next sleep. The week plan covers today to Sunday; earlier days of the week show commitments only.
+The Today plan covers from now, or from waking, to the next sleep. `GET /v1/plan/week?offset=N` (-52 to 8) returns Monday to Sunday, N weeks from this one. Tasks are placed from now to the end of the shown week, so none is placed twice. Days already gone show commitments only.
 
 ### 3.4 API details
 
@@ -405,3 +405,4 @@ None.
 | 2026-12-22 | 1.1 | Updated to match the build: the model and its timeout, the planner rules, the transcript owner check and the folder layout. | 9fcdec5 |
 | 2026-12-23 | 1.2 | Added removing an import. | Remove-import commit |
 | 2026-12-23 | 1.3 | Added the source line in review. | Phase 3 commit |
+| 2026-12-23 | 1.4 | The week plan takes a week offset. | Phase 2 commit |

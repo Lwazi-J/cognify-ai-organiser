@@ -14,12 +14,12 @@ def _at(day: date, clock: str) -> datetime:
     return datetime.combine(day, time.fromisoformat(clock))
 
 
-def _shifts(profile: dict, today: date, ahead: int = 3) -> list[tuple[datetime, datetime]]:
-    """Working hours from two days back to `ahead` days on. A shift may cross midnight."""
+def _shifts(profile: dict, today: date, ahead: int = 3, back: int = 2) -> list[tuple[datetime, datetime]]:
+    """Working hours from `back` days ago to `ahead` days on. A shift may cross midnight."""
     if profile["kind"] == "student":
         return []
     shifts = []
-    for offset in range(-2, ahead + 1):
+    for offset in range(-back, ahead + 1):
         day = today + timedelta(days=offset)
         if day.weekday() not in profile["work_days"]:
             continue
@@ -228,24 +228,28 @@ def plan(tasks: list, commitments: list, profile: dict, now: datetime) -> dict:
     }
 
 
-def week(tasks: list, commitments: list, profile: dict, now: datetime) -> dict:
-    """Today to Sunday, day by day. Earlier days of the week show commitments only."""
+def week(tasks: list, commitments: list, profile: dict, now: datetime, offset: int = 0) -> dict:
+    """Monday to Sunday, `offset` weeks from this one.
+
+    Tasks are placed from now to the end of the shown week, so one placed in an earlier
+    week is not placed again. Days already gone show bookings only.
+    """
     today = now.date()
-    monday = today - timedelta(days=today.weekday())
+    monday = today - timedelta(days=today.weekday()) + timedelta(weeks=offset)
     sunday = monday + timedelta(days=6)
     ahead = (sunday - today).days + 2
-    shifts = _shifts(profile, today, ahead)
-    sleeps = _sleeps(profile, commitments, shifts, today, ahead)
-
-    # A waking window runs from one sleep to the next and belongs to the day it starts on.
-    windows = []
-    for before, after in zip(sleeps, sleeps[1:], strict=False):
-        start, end = max(now, before["wake"]), after["bed"]
-        if start < end and before["wake"].date() <= sunday:
-            windows.append((start, end))
+    shifts = _shifts(profile, today, ahead, back=max(2, (today - monday).days + 1))
     timed = [c for c in commitments if not c["all_day"]]
+    sleeps, windows = [], []
+    if offset >= 0:
+        sleeps = _sleeps(profile, commitments, shifts, today, ahead)
+        # A waking window runs from one sleep to the next and belongs to the day it starts on.
+        for before, after in zip(sleeps, sleeps[1:], strict=False):
+            start, end = max(now, before["wake"]), after["bed"]
+            if start < end and before["wake"].date() <= sunday:
+                windows.append((start, end))
     free = _free(windows, profile, shifts, timed)
-    ranked = rank(tasks, now, commitments)
+    ranked = rank(tasks, now, commitments) if offset >= 0 else []
     blocks = _place(ranked, free, profile)
 
     days = []
@@ -275,11 +279,15 @@ def week(tasks: list, commitments: list, profile: dict, now: datetime) -> dict:
                 "bed": next((s["bed"] for s in sleeps if s["bed"] > datetime.combine(day, time(12))), None),
             }
         )
+    # This week also lists what is already overdue; a later week only what is due in it.
+    first_due = monday.isoformat() if offset > 0 else ""
     by_sunday = sunday.isoformat()
-    return {
-        "days": days,
-        "unplaced": [t for t in ranked if not t["fits"] and t["due_at"] and t["due_at"][:10] <= by_sunday],
-    }
+    unplaced = [
+        task
+        for task in ranked
+        if not task["fits"] and task["due_at"] and first_due <= task["due_at"][:10] <= by_sunday
+    ]
+    return {"days": days, "unplaced": unplaced}
 
 
 def _waking_day(moment: datetime, windows: list) -> date:

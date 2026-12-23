@@ -31,5 +31,5 @@ def today(path: str, user_id: int) -> dict:
     return plan
 
 
-def week(path: str, user_id: int) -> dict:
-    return planner.week(*_inputs(path, user_id))
+def week(path: str, user_id: int, offset: int = 0) -> dict:
+    return planner.week(*_inputs(path, user_id), offset)

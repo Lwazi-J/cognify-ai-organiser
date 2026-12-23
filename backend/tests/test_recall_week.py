@@ -151,3 +151,28 @@ def test_week_places_tasks_before_due_dates_and_within_waking_hours():
 def test_unplaced_tasks_are_listed():
     result = week([task(1, "2027-01-12", 9), task(2, "2027-02-01", 200)], [], PROFILE, TUESDAY)
     assert [t["id"] for t in result["unplaced"]] == [1]  # only what is due this week
+
+
+def test_next_week_carries_on_from_this_one():
+    tasks = [task(1, "2027-01-22", 80)]
+    now_week, later = (week(tasks, [], PROFILE, TUESDAY, offset) for offset in (0, 1))
+    assert [d["date"].day for d in later["days"]] == list(range(18, 25))
+    placed = [b for w in (now_week, later) for d in w["days"] for b in d["blocks"] if b["kind"] == "task"]
+    hours = sum((b["end"] - b["start"]).total_seconds() / 3600 for b in placed)
+    assert any(b["start"].day >= 18 for b in placed)
+    assert hours <= 80  # nothing is placed in both weeks
+    assert len({b["start"] for b in placed}) == len(placed)
+
+
+def test_a_past_week_shows_bookings_only():
+    earlier = week([task(1, "2027-01-13", 1)], [], PROFILE, TUESDAY, -1)
+    assert [d["date"].day for d in earlier["days"]] == list(range(4, 11))
+    assert all(d["past"] and d["bed"] is None for d in earlier["days"])
+    kinds = [b["kind"] for d in earlier["days"] for b in d["blocks"]]
+    assert kinds and set(kinds) == {"work"} and earlier["unplaced"] == []
+
+
+def test_week_offset_is_limited(client, google):
+    google.sign_in(client)
+    assert client.get("/v1/plan/week?offset=9").status_code == 422
+    assert client.get("/v1/plan/week?offset=-53").status_code == 422

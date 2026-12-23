@@ -32,7 +32,7 @@ messy note → Gemini reads it → server checks it → you review → task list
 | Today | What to do first with a reason, a timeline and a suggested bedtime |
 | Add note | Summary and action items from pasted text |
 | Tasks | One list across all notes; due date, priority and done; grouped by date or by module or project; tasks can also be typed in |
-| Week | Today to Sunday: bookings, placed tasks, free hours and what will not fit |
+| Week | Monday to Sunday: bookings, placed tasks, free hours and what will not fit; arrows move to other weeks |
 | Ask | Questions about past notes, answered with the notes named; notes can be opened or deleted |
 | Calendar | Reads Google Calendar (read only), imports `.ics` files, and reads class and exam timetables from a PDF, photo, CSV or pasted text; an exam becomes a task; an import can be removed |
 | Settings | Student, employee or both; working hours; sleep, getting-ready and travel time |
@@ -156,7 +156,7 @@ The tests passed, because they only used the sentence shapes the AI had in mind.
 
 ## What does not work yet
 
-- You cannot look at other weeks.
+- A past week shows bookings only, and not Google events older than yesterday, which are not kept.
 - **Ask** only finds notes that share a word with your question.
 - The planner does not reshuffle tasks to fit more in, and allows no breaks.
 - Entries imported before imports could be removed are not listed for removal.
@@ -167,7 +167,6 @@ The tests passed, because they only used the sentence shapes the AI had in mind.
 
 - Read notes in the background, so "Add note" returns at once.
 - Search by meaning, so differently worded questions find the note.
-- Look back and ahead by week.
 - Add automated browser tests for the main flows.
 
 ## Privacy and security

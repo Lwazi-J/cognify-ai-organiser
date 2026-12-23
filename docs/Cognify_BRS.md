@@ -851,6 +851,7 @@ Every write is validated, and nothing extracted by the AI model is stored as a t
 1. A task has no time estimate: a default of 1 hour is used and labelled.
 
 **Acceptance Criteria**:
+- [ ] The user can move to later weeks (up to 8), where a task placed in an earlier week is not placed again, and to past weeks (up to 52), which show bookings only.
 - [ ] No task is placed over a commitment or past the bedtime.
 - [ ] Every unplaced task due this week is listed.
 - [ ] Marking a task done removes it from the week.
@@ -969,3 +970,4 @@ None.
 | 2026-12-22 | 0.7 | Set the night-shift sleep rule, scanned timetables and local submission. | c673cbf |
 | 2026-12-23 | 0.8 | Added removing an import (Story 1.7). | Remove-import commit |
 | 2026-12-23 | 0.9 | Review shows the line each item came from. | Phase 3 commit |
+| 2026-12-23 | 0.10 | The week view moves to other weeks. | Phase 2 commit |

@@ -179,7 +179,7 @@ export const confirmImport = (
   body: { keep?: number[]; entries?: TimetableEntry[]; repeat_until?: string | null },
 ) => send<{ added: number; tasks: number }>("POST", `/v1/imports/${id}/confirm`, body);
 
-export const getWeek = () => send<Week>("GET", "/v1/plan/week");
+export const getWeek = (offset: number) => send<Week>("GET", `/v1/plan/week?offset=${offset}`);
 export const listNotes = () => send<NoteSummary[]>("GET", "/v1/notes");
 export const getNote = (id: number) => send<Note>("GET", `/v1/notes/${id}`);
 export const deleteNote = (id: number) => send<void>("DELETE", `/v1/notes/${id}`);

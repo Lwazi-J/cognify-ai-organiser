@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, Request
+from fastapi import APIRouter, Depends, Query, Request
 
 from ..auth import current_user
 from ..services import plan
@@ -12,5 +12,10 @@ def today(request: Request, user: dict = Depends(current_user)) -> dict:
 
 
 @router.get("/week")
-def week(request: Request, user: dict = Depends(current_user)) -> dict:
-    return plan.week(request.app.state.settings.database_path, user["id"])
+def week(
+    request: Request,
+    # Google events are read 60 days ahead, so about eight weeks.
+    offset: int = Query(default=0, ge=-52, le=8),
+    user: dict = Depends(current_user),
+) -> dict:
+    return plan.week(request.app.state.settings.database_path, user["id"], offset)

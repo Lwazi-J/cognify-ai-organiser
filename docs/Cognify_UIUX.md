@@ -227,6 +227,8 @@ Story 3.4.
  ! Does not fit this week: Revise module 3
 ```
 
+The arrows move a week at a time, from 52 weeks back to 8 ahead; **This week** returns. A past week shows bookings only. Google events older than yesterday are not kept, so they do not appear there.
+
 ### 5.7 Ask
 
 Story 2.4.
@@ -347,3 +349,4 @@ On narrow screens the week shows as a list of days, and each review row becomes 
 | 2026-12-22 | 0.8 | The side navigation can be resized from 200 to 420 px by dragging or with the arrow keys, and the width is remembered. | 9fcdec5 |
 | 2026-12-23 | 0.9 | Calendar lists imports and can remove one. | Remove-import commit |
 | 2026-12-23 | 1.0 | Review items show the line of the note they came from. | Phase 3 commit |
+| 2026-12-23 | 1.1 | Week has previous and next arrows and a This week button. | Phase 2 commit |
