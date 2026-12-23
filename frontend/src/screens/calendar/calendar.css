@@ -3,3 +3,46 @@ input[type="file"] { padding: 8px; }
 .agenda li.imported { align-items: center; justify-content: space-between; }
 .imported p { margin: 0; }
 .item.flagged { border-color: var(--warning); }
+.bookings h2 { margin: 0; font-size: 20px; }
+.booking { --of: var(--blue); border-left: 3px solid var(--of); background: color-mix(in srgb, var(--of) 18%, var(--surface)); border-radius: 6px; font-size: 12px; overflow: hidden; }
+.booking.class { --of: var(--purple); }
+.booking.exam { --of: var(--pink); }
+.booking time { color: var(--muted); font-variant-numeric: tabular-nums; }
+
+.month { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.month-head { font-size: 12px; font-weight: 700; color: var(--muted); text-align: center; }
+.month-day { display: flex; flex-direction: column; align-items: stretch; gap: 2px; min-width: 0; min-height: 92px; padding: 4px; font: inherit; color: var(--text); text-align: left; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; cursor: pointer; }
+.month-day:hover { border-color: var(--purple); }
+.month-day[aria-pressed="true"] { border-color: var(--purple); box-shadow: 0 0 0 1px var(--purple); }
+.month-day.outside { opacity: 0.45; }
+.month-number { align-self: flex-start; min-width: 22px; font-size: 13px; font-weight: 700; text-align: center; border-radius: 999px; }
+.month-day.now .month-number { color: #0b0b12; background: var(--gradient); }
+.month .booking { padding: 1px 4px; white-space: nowrap; text-overflow: ellipsis; }
+
+/* The week grid keeps its width and scrolls inside its own box on a narrow screen. */
+.timetable-scroll { overflow-x: auto; }
+.timetable { display: grid; gap: 0 4px; min-width: 620px; padding-bottom: 6px; }
+.timetable-head { font-size: 13px; text-align: center; padding-bottom: 6px; }
+.timetable-head.now { color: var(--link); }
+.timetable-hours, .timetable-day { position: relative; }
+.timetable-hours span { position: absolute; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.timetable-day { border-left: 1px solid var(--border); background-image: linear-gradient(var(--border) 1px, transparent 1px); }
+.timetable .booking { position: absolute; display: flex; flex-direction: column; padding: 3px 4px; font-size: 11px; overflow-wrap: break-word; }
+
+.legend { display: flex; gap: 16px; margin: 0; }
+.legend span::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 3px; background: var(--blue); }
+.legend .class::before { background: var(--purple); }
+.legend .exam::before { background: var(--pink); }
+.bookings .agenda li { border-left: 3px solid var(--blue); }
+.bookings .agenda li.class { border-left-color: var(--purple); }
+.bookings .agenda li.exam { border-left-color: var(--pink); }
+
+@media (max-width: 700px) {
+  .bookings { padding: 12px; }
+  .month { gap: 2px; }
+  .month-day { min-height: 48px; flex-direction: row; flex-wrap: wrap; align-content: flex-start; padding: 2px; }
+  .month-number { flex: 1 1 100%; }
+  .month .booking { width: 7px; height: 7px; padding: 0; border: 0; border-radius: 50%; background: var(--of); font-size: 0; }
+  .month .booking time, .month-day > .small { display: none; }
+  .bookings .agenda time { min-width: 0; }
+}

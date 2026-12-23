@@ -172,4 +172,46 @@ def test_a_connected_google_calendar_is_shown(page, monkeypatch):
     page.get_by_role("link", name="Sign in with Google").click()
     page.get_by_role("link", name="Calendar").click()
     page.get_by_role("button", name="Refresh").click()
-    expect(page.locator(".agenda")).to_contain_text("Team meeting")
+    day_in_grid = page.get_by_role("button", name="Team meeting")
+    if day.month != date.today().month:  # two days from now can be next month
+        page.get_by_role("button", name="Next month").click()
+    expect(day_in_grid.first).to_be_visible()
+
+
+def test_each_tab_draws_its_own_view(page, tmp_path):
+    day = date.today() + timedelta(days=3)  # where the stand-in model puts its exams
+    lecture = tmp_path / "a.ics"
+    lecture.write_text(
+        "BEGIN:VCALENDAR\nVERSION:2.0\nPRODID:test\nBEGIN:VEVENT\nUID:1\nSUMMARY:Dentist\n"
+        f"DTSTART:{day:%Y%m%d}T090000Z\nDTEND:{day:%Y%m%d}T100000Z\nEND:VEVENT\nEND:VCALENDAR\n",
+        encoding="utf-8",
+    )
+    page.goto("/#/calendar")
+    page.locator("input[type=file]").set_input_files(lecture)
+    page.get_by_role("button", name="Read it").click()
+    page.get_by_role("button", name="Import 1").click()
+
+    page.get_by_role("button", name="Exam timetable").click()
+    page.get_by_label("or paste the timetable").fill("Databases exam")
+    page.get_by_role("button", name="Read it").click()
+    page.get_by_role("button", name="Import 1").click()
+    page.get_by_role("button", name="Exam timetable").click()
+    expect(page.locator(".bookings .agenda")).to_contain_text("Databases exam")
+    expect(page.locator(".month")).not_to_contain_text("Dentist")
+
+    page.get_by_role("button", name="Calendar file").click()
+    if day.month != date.today().month:
+        page.get_by_role("button", name="Next month").click()
+    page.locator(".month-day", has_text="Dentist").click()
+    expect(page.locator(".bookings .agenda")).to_contain_text("Dentist")
+    expect(page.locator(".bookings .agenda")).to_contain_text("Databases exam")
+
+    page.get_by_role("button", name="Class timetable").click()
+    expect(page.get_by_role("region", name="Timetable")).to_be_visible()
+    expect(page.get_by_text("No classes this week.")).to_be_visible()
+    page.get_by_role("button", name="Next week").click()
+    page.set_viewport_size({"width": 320, "height": 700})
+    for tab in ("Class timetable", "Calendar file"):
+        page.get_by_role("button", name=tab).click()
+        extra = page.evaluate("document.documentElement.scrollWidth - window.innerWidth")
+        assert extra <= 0, f"{tab} is {extra}px too wide"

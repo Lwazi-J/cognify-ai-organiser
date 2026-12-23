@@ -35,7 +35,7 @@ messy note → Gemini reads it → server checks it → you review → task list
 | Tasks | One list across all notes; due date, priority and done; grouped by date or by module or project; tasks can also be typed in |
 | Week | Monday to Sunday: bookings, placed and finished tasks, free hours and what will not fit; arrows move to other weeks |
 | Ask | Questions about past notes, in your own words, answered with the notes named; notes can be opened or deleted |
-| Calendar | Reads Google Calendar (read only), imports `.ics` files, and reads class and exam timetables from a PDF, photo, CSV or pasted text; an exam becomes a task; an import can be removed |
+| Calendar | A month calendar of everything booked, a weekly class timetable and an exam calendar. Reads Google Calendar (read only), imports `.ics` files, and reads class and exam timetables from a PDF, photo, CSV or pasted text; an exam becomes a task; an import can be removed |
 | Settings | Student, employee or both; working hours; sleep, getting-ready and travel time |
 
 Dark and light themes, on desktop and phone widths.

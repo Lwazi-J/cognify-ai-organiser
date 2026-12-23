@@ -257,9 +257,13 @@ Stories 1.3, 1.4, 1.6, 1.7.
 ┌────────────────────────────────────────────┐
 │ Calendar                                   │
 │ Google Calendar: last read 07:45 [Refresh] │
-│                                            │
-│ Upload  [ Calendar file ] [ Class table ]  │
-│         [ Exam table ]                     │
+│ [ Calendar file ][ Class table ][ Exam ]   │
+│ ┌────────────────────────────────────────┐ │
+│ │ January 2027           [<][Today][>]   │ │
+│ │ Mon Tue Wed Thu Fri Sat Sun            │ │
+│ │ month grid, or week grid for classes   │ │
+│ └────────────────────────────────────────┘ │
+│ Upload                                     │
 │ PDF, scan, photo (JPG, PNG), CSV or text   │
 │ or paste a timetable ┌──────────────────┐  │
 │                      └──────────────────┘  │
@@ -275,6 +279,11 @@ Stories 1.3, 1.4, 1.6, 1.7.
 │                       [ Cancel ]  [ Import 2 ]   │
 └──────────────────────────────────────────────────┘
 ```
+
+Views, by tab (read only):
+- **Calendar file:** a month grid of everything booked, coloured by kind; a chosen day lists its entries. On a phone, entries are dots.
+- **Class timetable:** a week grid, Monday to Friday plus the weekend when it has classes, opening at the next class. Overlapping classes sit side by side.
+- **Exam timetable:** a month grid of exams opening at the next one, with their times listed.
 
 States:
 - **Permission missing or ended:** "Cognify cannot read your calendar. [ Reconnect ]". Events already read stay.

@@ -86,9 +86,29 @@ def _entry(event: dict, zone: ZoneInfo) -> dict | None:
     }
 
 
-def status(path: str, user_id: int) -> dict:
+def _zone(path: str, user_id: int) -> ZoneInfo:
     profile = profiles.get(path, user_id)
-    zone = ZoneInfo(profile["timezone"] if profile else "UTC")
+    return ZoneInfo(profile["timezone"] if profile else "UTC")
+
+
+# The most a view asks for at once: six weeks of a month grid, with room to spare.
+MOST_DAYS = 62
+
+
+def entries(path: str, user_id: int, first: date, last: date) -> list[dict]:
+    """Every booking that touches the days from `first` to `last`, past ones included."""
+    if not 0 <= (last - first).days <= MOST_DAYS:
+        raise ApiError(422, "invalid_field", f"Ask for 1 to {MOST_DAYS + 1} days.")
+    return [
+        e
+        for e in commitments.for_user(path, user_id, _zone(path, user_id))
+        # An entry ending at midnight does not reach into that day.
+        if e["starts_at"].date() <= last and (e["ends_at"] - timedelta(seconds=1)).date() >= first
+    ]
+
+
+def status(path: str, user_id: int) -> dict:
+    zone = _zone(path, user_id)
     with connect(path) as db:
         row = db.execute(
             "SELECT calendar_granted, last_read_at FROM google_tokens WHERE user_id = ?", (user_id,)
@@ -99,6 +119,11 @@ def status(path: str, user_id: int) -> dict:
         "connected": bool(row and row["calendar_granted"]),
         "last_read_at": row["last_read_at"] if row else None,
         "upcoming": upcoming[:60],
+        # Where each timetable view opens: the date of the next one still to come.
+        "next": {
+            kind: next((e["starts_at"].date() for e in upcoming if e["kind"] == kind), None)
+            for kind in ("class", "exam")
+        },
         "clashes": commitments.clashes(upcoming),
         "imports": imports.saved(path, user_id),
     }
@@ -132,16 +157,15 @@ def refresh(settings: Settings, user_id: int) -> dict:
         log.warning("calendar read failed: %s", type(failure).__name__)
         raise ApiError(502, "google_failed", "Google Calendar could not be read. Try again.") from failure
 
-    profile = profiles.get(path, user_id)
-    zone = ZoneInfo(profile["timezone"] if profile else "UTC")
-    entries = [entry for event in events if (entry := _entry(event, zone))]
+    zone = _zone(path, user_id)
+    found = [entry for event in events if (entry := _entry(event, zone))]
     with connect(path) as db:
         # Only what was read again is replaced, so older events stay for past weeks.
         db.execute(
             "DELETE FROM commitments WHERE user_id = ? AND source = 'google' AND ends_at > ?",
             (user_id, since),
         )
-        for entry in entries:
+        for entry in found:
             commitments.add(db, user_id, entry, "google")
         db.execute("UPDATE google_tokens SET last_read_at = ? WHERE user_id = ?", (now.isoformat(), user_id))
     return status(path, user_id)

@@ -1,6 +1,7 @@
 import { send } from "./client";
 
 export type CalendarEntry = { title: string; starts_at: string; ends_at: string; all_day: boolean };
+export type Booking = CalendarEntry & { kind: "event" | "class" | "exam"; group_name: string | null };
 export type SavedImport = {
   id: number;
   type: ImportKind | "earlier"; // saved before imports were recorded
@@ -13,6 +14,7 @@ export type CalendarState = {
   connected: boolean;
   last_read_at: string | null;
   upcoming: CalendarEntry[];
+  next: { class: string | null; exam: string | null };
   clashes: string[];
   imports: SavedImport[];
 };
@@ -30,6 +32,8 @@ export type Preview =
   | { id: number; type: "class" | "exam"; entries: TimetableEntry[] };
 
 export const getCalendar = () => send<CalendarState>("GET", "/v1/calendar");
+export const getBookings = (from: string, to: string) =>
+  send<Booking[]>("GET", `/v1/calendar/entries?from=${from}&to=${to}`);
 export const refreshCalendar = () => send<CalendarState>("POST", "/v1/calendar/refresh");
 
 export function readImport(kind: ImportKind, file: File | undefined, text: string) {

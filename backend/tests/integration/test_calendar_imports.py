@@ -255,3 +255,40 @@ def test_earlier_entries_are_each_users_own(app, alice, google, settings):
     google.sign_in(bob)
     assert saved(bob) == [] and remove(bob, 0).status_code == 204
     assert titles(alice) == ["Dentist"]
+
+
+def test_a_view_reads_the_entries_of_its_days_past_ones_included(app, alice, settings):
+    def add(title, starts, ends, kind="event", all_day=0):
+        with connect(settings.database_path) as db:
+            db.execute(
+                "INSERT INTO commitments (user_id, title, starts_at, ends_at, all_day, kind, source)"
+                " VALUES (1, ?, ?, ?, ?, ?, 'file')",
+                (title, starts, ends, all_day, kind),
+            )
+
+    add("Old class", "2020-03-02T09:00:00+00:00", "2020-03-02T10:00:00+00:00", "class")
+    add("Trip", "2020-02-28T00:00:00", "2020-03-03T00:00:00", all_day=1)
+    add("Ends as March starts", "2020-02-29T00:00:00", "2020-03-01T00:00:00", all_day=1)
+    add("April", "2020-04-10T09:00:00+00:00", "2020-04-10T10:00:00+00:00")
+
+    def read(first, last):
+        return alice.get(f"/v1/calendar/entries?from={first}&to={last}")
+
+    found = read("2020-03-01", "2020-03-31").json()
+    assert [(e["title"], e["kind"]) for e in found] == [("Trip", "event"), ("Old class", "class")]
+    assert read("2020-03-31", "2020-03-01").status_code == 422
+    assert read("2020-01-01", "2020-12-31").status_code == 422
+
+
+def test_each_person_reads_only_their_own_entries_and_next_dates(app, alice, google):
+    app.state.llm.entries = [entry("Databases exam", date=str(DAY), start="13:00", end="15:00")]
+    preview = alice.post("/v1/imports/timetable", data={"kind": "exam", "text": "x"}, headers=APP).json()
+    confirm(alice, preview["id"], entries=preview["entries"])
+    address = f"/v1/calendar/entries?from={DAY}&to={DAY}"
+    assert [e["title"] for e in alice.get(address).json()] == ["Databases exam"]
+    assert alice.get("/v1/calendar").json()["next"] == {"class": None, "exam": str(DAY)}
+    bob = TestClient(app, follow_redirects=False)
+    google.who = "bob"
+    google.sign_in(bob)
+    assert bob.get(address).json() == []
+    assert bob.get("/v1/calendar").json()["next"] == {"class": None, "exam": None}

@@ -2,8 +2,10 @@ import { RefreshCw, Trash2, TriangleAlert, Upload } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import {
   confirmImport, getCalendar, readImport, refreshCalendar, removeImport,
-  type CalendarEntry, type CalendarState, type ImportKind, type Preview, type SavedImport, type TimetableEntry,
+  type CalendarState, type ImportKind, type Preview, type SavedImport, type TimetableEntry,
 } from "../../api";
+import Bookings from "./Bookings";
+import { dayOf, when } from "./dates";
 
 const KINDS: { value: ImportKind; label: string }[] = [
   { value: "calendar", label: "Calendar file" },
@@ -11,19 +13,6 @@ const KINDS: { value: ImportKind; label: string }[] = [
   { value: "exam", label: "Exam timetable" },
 ];
 const WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
-
-const dayOf = (value: string) =>
-  new Date(value.slice(0, 10) + "T00:00").toLocaleDateString(undefined, {
-    weekday: "short", day: "numeric", month: "short",
-  });
-
-// Times from the server are already in the user's zone; a preview of a file is in UTC.
-function when(entry: CalendarEntry): string {
-  if (entry.all_day) return `${dayOf(entry.starts_at)}, all day`;
-  const start = new Date(entry.starts_at), end = new Date(entry.ends_at);
-  const clock = (value: Date) => value.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" });
-  return `${start.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" })}, ${clock(start)}–${clock(end)}`;
-}
 
 const incomplete = (entry: TimetableEntry) =>
   !(entry.date || entry.weekday) || !entry.start || !entry.end;
@@ -209,15 +198,25 @@ export default function Calendar() {
         )}
       </section>
 
+      <div className="segmented" role="group" aria-label="What to show">
+        {KINDS.map((option) => (
+          <button key={option.value} type="button" aria-pressed={kind === option.value}
+            onClick={() => { setKind(option.value); setFile(undefined); }}>
+            {option.label}
+          </button>
+        ))}
+      </div>
+
+      {state?.clashes.length ? (
+        <p className="banner">
+          <TriangleAlert size={20} aria-hidden="true" />
+          <span>Overlaps: {state.clashes.join("; ")}</span>
+        </p>
+      ) : null}
+      {state && state.upcoming.length === 0 && <p className="muted">Nothing booked yet.</p>}
+      {state && <Bookings kind={kind} state={state} />}
+
       <form className="card stack" onSubmit={upload}>
-        <div className="segmented" role="group" aria-label="What to add">
-          {KINDS.map((option) => (
-            <button key={option.value} type="button" aria-pressed={kind === option.value}
-              onClick={() => { setKind(option.value); setFile(undefined); }}>
-              {option.label}
-            </button>
-          ))}
-        </div>
         <label>{kind === "calendar" ? "An .ics file" : "PDF, scan, photo (JPG, PNG), CSV or text file"}
           <input key={kind} type="file" accept={kind === "calendar" ? ".ics" : ".pdf,.png,.jpg,.jpeg,.csv,.txt"}
             required={kind === "calendar"} onChange={(e) => setFile(e.target.files?.[0])} />
@@ -264,22 +263,6 @@ export default function Calendar() {
         </>
       ) : null}
 
-      <h3>Coming up</h3>
-      {state?.clashes.length ? (
-        <p className="banner">
-          <TriangleAlert size={20} aria-hidden="true" />
-          <span>Overlaps: {state.clashes.join("; ")}</span>
-        </p>
-      ) : null}
-      {state && state.upcoming.length === 0 && <p className="muted">Nothing booked yet.</p>}
-      <ul className="agenda">
-        {state?.upcoming.map((entry, index) => (
-          <li key={index} className="card">
-            <time>{when(entry)}</time>
-            <strong>{entry.title}</strong>
-          </li>
-        ))}
-      </ul>
     </>
   );
 }
