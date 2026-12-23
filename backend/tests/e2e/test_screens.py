@@ -39,6 +39,20 @@ def test_a_failed_reading_keeps_the_text_and_can_be_retried(page, server):
     expect(page.get_by_role("button", name="Save tasks")).to_be_visible()
 
 
+def test_review_edits_survive_leaving_the_screen(page):
+    add_note(page)
+    action = page.get_by_label("Action")
+    action.fill("Book the big room")
+    page.goto("/#/tasks")
+    page.goto("/#/add")
+    expect(action).to_have_value("Book the big room")
+    page.reload()
+    expect(action).to_have_value("Book the big room")
+    page.get_by_role("button", name="Discard").click()
+    add_note(page)
+    expect(action).to_have_value("Book the demo room")
+
+
 def test_a_question_is_answered_with_its_note(page):
     save_note(page)
     page.goto("/#/ask")

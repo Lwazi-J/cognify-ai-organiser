@@ -3,12 +3,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { ApiError, confirmNote, getReading, readNote, retryNote, type Candidate, type ReadNote } from "../../api";
 import { today } from "../../lib/dates";
 import Icon from "../../components/Icon";
-
-type Row = Candidate & { keep: boolean; key: number };
-
-// The note being read or reviewed, so that leaving the screen does not lose it.
-const PENDING = "cognify-pending-note";
-const pendingId = () => Number(localStorage.getItem(PENDING)) || undefined;
+import { forgetNote, loadDraft, pendingId, saveDraft, setPending, type Row } from "./draft";
 
 let nextKey = 0;
 const toRow = (item: Candidate): Row => ({ ...item, keep: true, key: nextKey++ });
@@ -42,8 +37,10 @@ export default function AddNote() {
         }
         if (found.status === "extracted") {
           setNote(found);
-          setRows(found.items.map(toRow));
-          setEdited(false);
+          const draft = loadDraft(found.id);
+          // Fresh keys, so that rows added later cannot share one.
+          setRows(draft ? draft.map((row) => ({ ...row, key: nextKey++ })) : found.items.map(toRow));
+          setEdited(!!draft);
           setError("");
         } else if (found.status === "failed") {
           setError(found.error ?? "Could not read the note.");
@@ -70,8 +67,12 @@ export default function AddNote() {
     };
   }, [waiting]);
 
+  useEffect(() => {
+    if (note && edited) saveDraft(note.id, rows);
+  }, [note, rows, edited]);
+
   function forget() {
-    localStorage.removeItem(PENDING);
+    forgetNote();
     setSavedNote(undefined);
   }
 
@@ -84,7 +85,7 @@ export default function AddNote() {
       // Retry the stored note unless the user has changed the text or date since.
       const unchanged = savedNote && savedNote.text === text && savedNote.writtenOn === writtenOn;
       const { id } = unchanged ? await retryNote(savedNote.id) : await readNote(text, writtenOn);
-      localStorage.setItem(PENDING, String(id));
+      setPending(id);
       setWaiting(id);
     } catch (failure) {
       setError((failure as Error).message);

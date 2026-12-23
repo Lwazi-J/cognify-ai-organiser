@@ -3,6 +3,7 @@ import { useState } from "react";
 import { signOut, type User } from "../../api";
 import Icon from "../../components/Icon";
 import ProfileForm from "../../components/ProfileForm";
+import { forgetNote } from "../add-note/draft";
 
 export default function Settings({ user, onSignedOut }: { user: User; onSignedOut: () => void }) {
   const [saved, setSaved] = useState(false);
@@ -27,7 +28,7 @@ export default function Settings({ user, onSignedOut }: { user: User; onSignedOu
 
       <section className="card line">
         <p>Signed in as {user.email}</p>
-        <button type="button" className="ghost" onClick={() => signOut().then(onSignedOut).catch(() => setFailed(true))}>
+        <button type="button" className="ghost" onClick={() => signOut().then(() => { forgetNote(); onSignedOut(); }).catch(() => setFailed(true))}>
           <Icon icon={LogOut} size={18} />Sign out
         </button>
       </section>

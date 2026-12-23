@@ -244,7 +244,7 @@ sequenceDiagram
     N-->>W: 201 tasks
 ```
 
-At start-up, a note still RECEIVED is set to FAILED, as its reading was cut off. A note cannot be read twice at once (409). The page remembers the pending note's id, so leaving or reloading does not lose it.
+At start-up, a note still RECEIVED is set to FAILED, as its reading was cut off. A note cannot be read twice at once (409). The page remembers the pending note's id, so leaving or reloading does not lose it. Edits to the review items are kept in the browser's local storage, keyed by the note id, until they are saved or discarded or the user signs out.
 
 ### 4.3 Refresh calendar
 
@@ -425,3 +425,4 @@ None.
 | 2026-12-23 | 1.8 | Reorganised folders: screens, server packages, test kinds, documents and samples. No change in behaviour. | Restructure commits |
 | 2026-12-23 | 1.9 | Past weeks: finished tasks are recorded and shown; Google is read 60 days back and older events are kept. | Past-weeks commit |
 | 2026-12-23 | 1.10 | Entries saved before imports were recorded can be removed. | Earlier-imports commit |
+| 2026-12-23 | 1.11 | Edits on the review screen are kept until saved, discarded or sign-out. | Review-edits commit |
