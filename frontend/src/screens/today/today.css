@@ -24,18 +24,14 @@
 .strip .study { background: var(--blue); }
 .strip .fixed { background: var(--fixed); }
 .columns { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 28px; }
-.queue, .timeline { list-style: none; margin: 0; padding: 0; }
-.queue li { display: flex; gap: 14px; align-items: center; padding: 14px 16px; margin-bottom: 10px; }
-.queue li > div { margin-right: auto; }
-.queue p { margin: 4px 0 0; }
-.rank { flex: none; width: 34px; font-size: 24px; font-weight: 800; color: var(--purple); text-align: center; }
-.timeline li { position: relative; display: grid; gap: 2px; padding: 0 0 18px 26px; border-left: 2px solid var(--border); margin-left: 7px; }
-.timeline li::before { content: ""; position: absolute; left: -8px; top: 3px; width: 14px; height: 14px; border-radius: 50%; background: var(--dot); }
-.timeline li.work::before { background: var(--purple); }
-.timeline li.study::before { background: var(--blue); }
-.timeline li.sleep::before { background: var(--gradient); box-shadow: 0 0 14px var(--purple); }
-.timeline li:last-child { border-left-color: transparent; }
-.timeline time { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.queue { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
+.queue li { display: grid; grid-template-columns: 1fr auto; align-content: start; justify-items: start; gap: 8px; padding: 14px 16px; border-top: 4px solid var(--blue); overflow-wrap: anywhere; }
+.queue li.work { border-top-color: var(--purple); }
+.queue li > * { grid-column: 1 / -1; }
+.queue p { margin: 0; }
+.queue .rank { grid-column: 1; align-self: center; font-size: 24px; font-weight: 800; color: var(--purple); }
+.queue .round { grid-column: 2; grid-row: 1; }
+.day-grid { padding: 14px; }
 
 @media (max-width: 900px) {
   /* Narrower screens */
@@ -45,7 +41,6 @@
 
 @media (max-width: 700px) {
   .focus, .bedtime { padding: 24px; }
-  .queue .chip { display: none; }
 }
 .all-day { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 .all-day span { padding: 4px 12px; border: 1px solid var(--border); border-radius: 999px; font-size: 14px; color: var(--muted); }

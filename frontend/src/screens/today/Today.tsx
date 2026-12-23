@@ -1,8 +1,10 @@
 import { Check, Moon, NotebookPen, Sparkles, TriangleAlert } from "lucide-react";
 import { useEffect, useState } from "react";
-import { changeTask, getCalendar, getPlan, getProfile, refreshCalendar, type Block, type Plan, type PlanTask, type User } from "../../api";
+import { changeTask, getCalendar, getPlan, getProfile, refreshCalendar, type Plan, type PlanTask, type Block, type User } from "../../api";
+import { dayColumn } from "../../components/dayColumn";
 import Icon from "../../components/Icon";
 import ProfileForm from "../../components/ProfileForm";
+import Timetable from "../../components/Timetable";
 
 // The server sends local times, so the text can be cut without converting.
 const clock = (value: string) => value.slice(11, 16);
@@ -185,38 +187,33 @@ export default function Today({ user }: { user: User }) {
           {rest.length === 0 && <p className="muted">Nothing else in the queue.</p>}
           <ol className="queue">
             {rest.map((task, index) => (
-              <li key={task.id} className="card">
+              <li key={task.id} className={`card ${task.category}`}>
                 <span className="rank" aria-hidden="true">{index + 2}</span>
-                <div>
-                  <strong>{task.title}</strong>
-                  <p className="muted small">
-                    {task.reason} · {task.estimate_assumed ? "1 h assumed" : hours(task.estimate_hours!)}
-                    {task.waits_for_work ? " · in work hours" : !task.fits && " · not today"}
-                  </p>
-                </div>
-                <span className={`chip ${task.category}`}>{task.category}</span>
                 <button type="button" className="round" aria-label={`Done: ${task.title}`} onClick={() => done(task)}>
                   <Check size={18} aria-hidden="true" />
                 </button>
+                <strong>{task.title}</strong>
+                <p className="muted small">
+                  {task.reason} · {task.estimate_assumed ? "1 h assumed" : hours(task.estimate_hours!)}
+                  {task.waits_for_work ? " · in work hours" : !task.fits && " · not today"}
+                </p>
+                <span className={`chip ${task.category}`}>{task.category}</span>
               </li>
             ))}
           </ol>
         </section>
         <section>
           <h3>Your time</h3>
-          {plan.blocks.length === 0 && <p className="muted">Nothing is scheduled before bed.</p>}
-          <ol className="timeline">
-            {plan.blocks.map((block, index) => (
-              <li key={index} className={colour(block)}>
-                <time>{clock(block.start)}–{clock(block.end)}</time>
-                <span>{block.title}</span>
-              </li>
-            ))}
-            <li className="sleep">
-              <time>{clock(plan.bed)}</time>
-              <span>Sleep</span>
-            </li>
-          </ol>
+          {plan.blocks.length === 0 ? <p className="muted">Nothing is scheduled before bed.</p> : (
+            <div className="card day-grid">
+              {/* Only the time still left is planned, so the grid starts at the current hour. */}
+              <Timetable from={Number(plan.now.slice(11, 13))} columns={[{
+                ...dayColumn(plan.now.slice(0, 10), plan.blocks),
+                name: "Today",
+                below: <span>Sleep {clock(plan.bed)}</span>,
+              }]} />
+            </div>
+          )}
         </section>
       </div>
     </>

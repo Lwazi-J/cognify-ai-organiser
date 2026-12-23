@@ -262,3 +262,19 @@ def test_event_details_show_on_hover_and_stay_on_click(page):
     page.goto("/#/week")
     page.locator(".timetable button.booking", has_text="Long essay").first.click()
     expect(card).to_contain_text("Study task")
+
+
+def test_today_draws_the_time_left_as_a_grid_with_details(page):
+    header = {"X-Cognify": "1"}
+    profile = {"kind": "study", "timezone": "Africa/Johannesburg"}
+    page.request.put("/v1/profile", data=profile, headers=header)
+    add_task(page, "Essay", category="study", due_at=date.today().isoformat())
+    page.reload()  # the fixture already opened Today, before there was a task
+    expect(page.locator(".hero")).to_contain_text("Essay")
+    block = page.locator(".timetable button.booking", has_text="Essay")
+    # Late at night there is no time left before bed, and the screen says so instead.
+    if block.count():
+        block.first.hover()
+        expect(page.get_by_role("tooltip")).to_contain_text("Study task")
+    else:
+        expect(page.get_by_text("Nothing is scheduled before bed.")).to_be_visible()

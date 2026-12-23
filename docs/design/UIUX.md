@@ -130,6 +130,8 @@ Stories 3.1, 3.2, 2.1.
 └──────────────────────────────────────────────────────────┘
 ```
 
+Under "Do this first" and the bedtime, the rest of the queue is a grid of numbered cards, and "Your time" is a one-day time grid starting at the current hour, with the same details card as the other grids.
+
 States:
 - **No tasks:** "Nothing is due. Add a note or import a timetable." Commitments still show.
 - **Bedtime passed:** the header gives the hours of sleep still possible.

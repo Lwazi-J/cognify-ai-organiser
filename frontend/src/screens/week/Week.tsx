@@ -1,34 +1,19 @@
 import { ChevronLeft, ChevronRight, TriangleAlert } from "lucide-react";
 import { useEffect, useState } from "react";
-import { getWeek, type Block, type Week as WeekPlan } from "../../api";
+import { getWeek, type Week as WeekPlan } from "../../api";
+import { dayColumn } from "../../components/dayColumn";
 import Timetable, { type Column } from "../../components/Timetable";
-import { clock, dayOf, minutesFrom } from "../../lib/dates";
-
-const colour = (block: Block) => (block.kind === "task" ? (block.category ?? "study") : "booked");
-
-const TYPES = { task: "Task", work: "Work", event: "Event", class: "Class", exam: "Exam" };
-const typeOf = (block: Block) =>
-  block.kind === "task" ? (block.category === "work" ? "Work task" : "Study task") : TYPES[block.kind];
+import { clock, dayOf } from "../../lib/dates";
 
 function column(day: WeekPlan["days"][number]): Column {
-  const at = (block: Block) => ({ start: minutesFrom(day.date, block.start), end: minutesFrom(day.date, block.end) });
   const above = [
     ...day.all_day.map((title) => <span key={`all ${title}`}>All day: {title}</span>),
     ...day.done.map((title, index) => <span key={`done ${index}`} className="done">Done: {title}</span>),
   ];
   return {
-    day: day.date,
+    ...dayColumn(day.date, day.blocks),
     name: dayOf(day.date),
     past: day.past,
-    // Working hours lie behind the work tasks placed in them.
-    shaded: day.blocks.filter((block) => block.kind === "work").map(at),
-    items: day.blocks.filter((block) => block.kind !== "work").map((block) => ({
-      ...at(block), title: block.title, time: `${clock(block.start)}–${clock(block.end)}`, kind: colour(block),
-      details: {
-        title: block.title,
-        lines: [`${dayOf(block.start)}, ${clock(block.start)}–${clock(block.end)}`, typeOf(block)],
-      },
-    })),
     above: above.length ? above : undefined,
     below: day.past ? undefined : (
       <>

@@ -30,7 +30,7 @@ messy note → Gemini reads it → server checks it → you review → task list
 
 | Screen | What it does |
 |---|---|
-| Today | What to do first with a reason, a timeline and a suggested bedtime |
+| Today | What to do first with a reason, the rest of the queue as numbered cards, the time still left as a grid and a suggested bedtime |
 | Add note | Summary and action items from pasted text |
 | Tasks | All tasks in four boxes by how soon they are due and their priority (Do now, Plan it, Fit it in, Can wait), or a box per module or project; due date, priority and done; tasks can also be typed in |
 | Week | Monday to Sunday as a time grid with work hours shaded: bookings, placed and finished tasks, free hours and what will not fit; arrows move to other weeks |
