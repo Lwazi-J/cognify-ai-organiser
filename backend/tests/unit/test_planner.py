@@ -126,7 +126,8 @@ def test_unplaced_tasks_are_listed_and_bedtime_holds():
     result = plan(
         [task(1, "2027-01-11", hours=4), task(2, "2027-01-11", hours=2)], [], profile(), MONDAY_EVENING
     )
-    assert [(t["fits"], t["hours_left_over"]) for t in result["tasks"]] == [(True, 0), (False, 1)]
+    # Two breaks use 20 minutes of the evening, so the second task is shorter for it.
+    assert [(t["fits"], t["hours_left_over"]) for t in result["tasks"]] == [(True, 0), (False, 1.5)]
     assert max(b["end"] for b in result["blocks"]) <= result["bed"]
 
 
@@ -139,3 +140,21 @@ def test_bedtime_passed():
 def test_done_and_other_peoples_tasks_are_left_out():
     done, theirs = {**task(1), "status": "done"}, {**task(2), "is_mine": False}
     assert plan([done, theirs], [], profile(), MONDAY_EVENING)["tasks"] == []
+
+
+def task_times(result):
+    return [
+        (b["task_id"], f"{b['start']:%H:%M}", f"{b['end']:%H:%M}")
+        for b in result["blocks"]
+        if b["kind"] == "task"
+    ]
+
+
+def test_a_break_follows_90_minutes_on_one_task():
+    result = plan([task(1, hours=3)], [], profile(), MONDAY_EVENING)
+    assert task_times(result) == [(1, "18:00", "19:30"), (1, "19:40", "21:10")]
+
+
+def test_the_90_minutes_run_across_tasks():
+    result = plan([task(1, hours=1), task(2, hours=1)], [], profile(), MONDAY_EVENING)
+    assert task_times(result) == [(1, "18:00", "19:00"), (2, "19:00", "19:30"), (2, "19:40", "20:10")]

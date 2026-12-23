@@ -8,6 +8,9 @@ from datetime import date, datetime, time, timedelta
 DEFAULT_WAKE = time(7, 0)
 PRIORITY = {"high": 0, "medium": 1, "low": 2}
 HOUR = timedelta(hours=1)
+# After this long on tasks without a gap, a break.
+STRETCH = timedelta(minutes=90)
+BREAK = timedelta(minutes=10)
 
 
 def _at(day: date, clock: str) -> datetime:
@@ -143,45 +146,74 @@ def _free(windows: list, profile: dict, shifts: list, timed: list) -> dict:
     return {"own": _subtract(windows, blocked), "work": _subtract(at_work, busy)}
 
 
-def _place(ranked: list, free: dict, profile: dict) -> list:
-    """Give each task, in rank order, the earliest free time before it is due.
+def _fill(order: list, free: dict, profile: dict) -> tuple[list, dict, dict]:
+    """Give each task, in the order given, the earliest free time before it is due.
 
-    Marks each task with whether it fitted, and uses up `free` as it goes.
+    Returns the task blocks, the hours each task is short, and the free time left.
     """
-    had_work_time = bool(free["work"])
-    blocks = []
-    for task in ranked:
+    free, blocks, short = dict(free), [], {}
+    worked = {}  # the end of a block -> the unbroken time on tasks up to it
+    for task in order:
         pool = "work" if profile["kind"] != "student" and task["category"] == "work" else "own"
         needed = (task["estimate_hours"] or 1) * HOUR
         deadline = None
         if task["due_at"] and task["band"] != 0:
             deadline = datetime.combine(date.fromisoformat(task["due_at"][:10]), time()) + timedelta(days=1)
-        used = []
+        taken = []  # this task's blocks and the breaks before them
         for start, finish in free[pool]:
             if deadline:
                 finish = min(finish, deadline)
-            take = min(needed, finish - start)
-            if take <= timedelta():
-                continue
-            used.append((start, start + take))
-            needed -= take
+            while needed and start < finish:
+                run = worked.get(start, timedelta())
+                if run >= STRETCH:
+                    end = min(start + BREAK, finish)
+                    taken.append((start, end))
+                    start = end
+                    continue
+                end = start + min(needed, finish - start, STRETCH - run)
+                worked[end] = run + (end - start)
+                needed -= end - start
+                taken.append((start, end))
+                blocks.append(
+                    {
+                        "start": start,
+                        "end": end,
+                        "kind": "task",
+                        "title": task["title"],
+                        "category": task["category"],
+                        "task_id": task["id"],
+                    }
+                )
+                start = end
             if not needed:
                 break
-        free[pool] = _subtract(free[pool], used)
+        free[pool] = _subtract(free[pool], taken)
+        short[task["id"]] = needed
+    return blocks, short, free
+
+
+def _place(ranked: list, free: dict, profile: dict) -> list:
+    """Place the tasks in rank order; if a due task does not fit, try due-date order as well.
+
+    The second try is used only when it fits another due task and drops none that fitted.
+    Marks each task with whether it fitted, and uses up `free`. `ranked` keeps its order.
+    """
+    had_work_time = bool(free["work"])
+    blocks, short, left = _fill(ranked, free, profile)
+    due = {t["id"] for t in ranked if t["due_at"] and t["band"] != 0}
+    fitted = {i for i in due if not short[i]}
+    if fitted != due:
+        by_date = sorted(ranked, key=lambda t: (t["due_at"] is None, t["due_at"] or ""))
+        again = _fill(by_date, free, profile)
+        if {i for i in due if not again[1][i]} > fitted:
+            blocks, short, left = again
+    free.update(left)
+    for task in ranked:
+        needed = short[task["id"]]
+        in_work = profile["kind"] != "student" and task["category"] == "work"
         task["fits"] = not needed
         task["hours_left_over"] = round(needed / HOUR, 2)
-        task["waits_for_work"] = bool(needed) and pool == "work" and not had_work_time
-        blocks += [
-            {
-                "start": a,
-                "end": b,
-                "kind": "task",
-                "title": task["title"],
-                "category": task["category"],
-                "task_id": task["id"],
-            }
-            for a, b in used
-        ]
+        task["waits_for_work"] = bool(needed) and in_work and not had_work_time
     return blocks
 
 

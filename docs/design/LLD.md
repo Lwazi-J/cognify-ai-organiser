@@ -163,6 +163,10 @@ Server checks:
 
 **Placing.** In rank order, each task takes the earliest free time before its due time; an overdue task may take any time. A task may be split across intervals. `estimate_hours` empty counts as 1 and is labelled. A task with hours left over is listed as not fitting.
 
+**Breaks.** After 90 minutes on tasks without a gap, 10 minutes are left empty. The run carries from one task to the next.
+
+**Second try.** If a task with a due date (and not overdue) does not fit, the tasks are placed again in due-date order, undated last. That result is used only if it fits another due task and drops none that fitted. The ranked list shown does not change.
+
 The getting-ready time before a shift, and the travel time after a night shift, are not offered as free time. Work time includes a night shift that falls inside the plan. A work task with no work time before the next sleep is marked as waiting for work hours. The screen puts forward the task that can be started soonest and lists the rest in rank order.
 
 The Today plan covers from now, or from waking, to the next sleep. `GET /v1/plan/week?offset=N` (-52 to 8) returns Monday to Sunday, N weeks from this one. Tasks are placed from now to the end of the shown week, so none is placed twice. Days already gone show commitments, and each day lists the tasks finished on it in the user's time zone (`completed_at`).
@@ -426,3 +430,4 @@ None.
 | 2026-12-23 | 1.9 | Past weeks: finished tasks are recorded and shown; Google is read 60 days back and older events are kept. | Past-weeks commit |
 | 2026-12-23 | 1.10 | Entries saved before imports were recorded can be removed. | Earlier-imports commit |
 | 2026-12-23 | 1.11 | Edits on the review screen are kept until saved, discarded or sign-out. | Review-edits commit |
+| 2026-12-23 | 1.12 | The planner adds breaks and tries due-date order when a due task does not fit. | Planner commit |

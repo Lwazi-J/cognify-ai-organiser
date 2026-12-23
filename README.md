@@ -22,7 +22,7 @@ messy note → Gemini reads it → server checks it → you review → task list
 2. **The model reads it** (Gemini, `gemini-3.5-flash-lite`) and replies in a fixed shape: title, summary and action items. For each action, owner and date it must quote the words it relied on. This happens in the background, so you can use other screens while you wait.
 3. **The server checks the quotes.** If the note does not contain them, the owner or date is cleared.
 4. **You review.** Each item shows the line of your note it came from. You can edit or untick any item, and your edits are still there if you leave the screen. Nothing becomes a task until you confirm.
-5. **Code, not the model, makes the plan.** Tasks are ranked: overdue, due today, due soon (or an exam in that module within a week), later, then undated. Each takes the earliest free time before it is due, around work hours and bookings. A task with no time estimate counts as one hour.
+5. **Code, not the model, makes the plan.** Tasks are ranked: overdue, due today, due soon (or an exam in that module within a week), later, then undated. Each takes the earliest free time before it is due, around work hours and bookings, with a 10 minute break after 90 minutes on tasks. If a due task does not fit, the planner also tries due-date order, and uses it only if that fits it without dropping another. A task with no time estimate counts as one hour.
 6. **Bedtime** is worked out from tomorrow's first commitment (or a 07:00 wake-up), less your sleep and getting-ready time. Night shifts are handled.
 7. **Ask** finds notes by meaning as well as by words: each note gets an embedding (`gemini-embedding-2`), stored in your database. The closest notes go to the model, which may answer only from them.
 
@@ -168,14 +168,14 @@ A smaller one: with search by meaning, a reworded question was answered "Not fou
 ## What does not work yet
 
 - A past week shows bookings and finished tasks. Tasks finished before this was recorded do not appear, and Google events go back only 60 days from the first time the calendar was read.
-- The planner does not reshuffle tasks to fit more in, and allows no breaks.
+- The planner tries only two orders, so another arrangement might fit more. Breaks are fixed at 10 minutes after 90, and you cannot change them.
 - Google Calendar reading is tested with a stand-in, not with real events.
 - The browser tests cover the main flows, not every screen or setting.
 
 ## What I would improve
 
 - Check Google Calendar reading against a real calendar with events in it.
-- Let the planner move tasks around to fit more in, and leave breaks between them.
+- Let you set the length of breaks and of a stretch of work.
 - Read notes in a separate job queue, so the app could serve more than one person well.
 
 ## Privacy and security

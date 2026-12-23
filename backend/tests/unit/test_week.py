@@ -77,3 +77,18 @@ def test_a_past_week_shows_bookings_only():
     assert all(d["past"] and d["bed"] is None for d in earlier["days"])
     kinds = [b["kind"] for d in earlier["days"] for b in d["blocks"]]
     assert kinds and set(kinds) == {"work"} and earlier["unplaced"] == []
+
+
+def test_a_due_task_is_rescued_without_changing_the_ranking():
+    # By rank the high-priority task goes first and leaves too little before Friday for the other.
+    tasks = [{**task(1, "2027-01-17", 40), "priority": "high"}, task(2, "2027-01-15", 20)]
+    result = week(tasks, [], {**PROFILE, "kind": "student"}, TUESDAY)
+    assert result["unplaced"] == []
+    first = next(b for d in result["days"] for b in d["blocks"] if b["kind"] == "task")
+    assert first["task_id"] == 2
+
+
+def test_rank_order_stands_when_trying_again_would_not_help():
+    tasks = [{**task(1, "2027-01-13", 15), "priority": "high"}, task(2, "2027-01-13", 15)]
+    result = week(tasks, [], {**PROFILE, "kind": "student"}, TUESDAY)
+    assert [t["id"] for t in result["unplaced"]] == [2]
