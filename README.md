@@ -175,6 +175,11 @@ A smaller one: with search by meaning, a reworded question was answered "Not fou
 
 ## What I would improve
 
+- Check Google Calendar reading against a real calendar with events in it.
+- Let the planner move tasks around to fit more in, and leave breaks between them.
+- Keep your edits on the review screen if you leave before saving.
+- Keep past Google events, so earlier weeks show them.
+- Read notes in a separate job queue, so the app could serve more than one person well.
 
 ## Privacy and security
 
