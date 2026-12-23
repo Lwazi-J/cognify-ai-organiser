@@ -20,6 +20,7 @@ Reply with:
 - items: one entry per action item. Do not invent actions.
 For each item:
 - title: the action, starting with a verb
+- source_quote: the exact words from the note that this action comes from, copied from one line
 - owner: who must do it. Use "Me" when the writer says they will do it. Empty if not stated.
 - owner_phrase: the exact words from the note that show the owner. Empty if not stated.
   When someone says they will do it, quote enough of their sentence to be found only once,
@@ -53,6 +54,20 @@ def _speakers(phrase: str, note: str) -> set[str]:
     """Who said the lines that contain the phrase."""
     labels = (SPEAKER.match(line) for line in note.splitlines() if _quoted(phrase, line))
     return {_normalise(label.group(1)) for label in labels if label}
+
+
+def _source_line(quote: str, note: str) -> str | None:
+    """The part of the note that holds the quote, for the user to compare against.
+
+    A whole line keeps a speaker's name; a long paragraph is cut to the sentence.
+    """
+    for line in note.splitlines():
+        if not _quoted(quote, line):
+            continue
+        if len(line) > 160:
+            line = next((s for s in re.split(r"(?<=[.!?])\s+", line) if _quoted(quote, s)), line)
+        return line.strip()[:300]
+    return None
 
 
 def check_items(extraction: Extraction, note: str, user_name: str) -> list[dict]:
@@ -91,6 +106,7 @@ def check_items(extraction: Extraction, note: str, user_name: str) -> list[dict]
         checked.append(
             {
                 "title": item.title.strip()[:300],
+                "source_line": _source_line(item.source_quote, note),
                 "owner": owner,
                 "is_mine": owner is None or _normalise(owner) in my_names,
                 "due_at": due_at,

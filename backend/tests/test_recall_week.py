@@ -22,6 +22,7 @@ class FakeModel:
         item = {
             "title": "Send the client summary",
             "owner": "Me",
+            "source_quote": "I'll send",
             "owner_phrase": "I'll send",
             "due_date": "",
             "due_phrase": "",

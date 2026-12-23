@@ -11,9 +11,10 @@ APP = {"X-Cognify": "1"}
 NOTE = "Stand-up: I'll send the client summary by Friday. Lerato will book the room. Slides need updating."
 
 
-def item(title, owner="", owner_phrase="", due_date="", due_phrase=""):
+def item(title, owner="", owner_phrase="", due_date="", due_phrase="", source_quote=""):
     return {
         "title": title,
+        "source_quote": source_quote,
         "owner": owner,
         "owner_phrase": owner_phrase,
         "due_date": due_date,
@@ -182,3 +183,16 @@ def test_another_users_note_and_task_are_not_found(app, alice, google, model):
     assert bob.patch(f"/v1/tasks/{task['id']}", json={"status": "done"}, headers=APP).status_code == 404
     assert confirm(bob, note["id"], []).status_code == 404
     assert bob.post(f"/v1/notes/{note['id']}/extract", headers=APP).status_code == 404
+
+
+def test_each_item_shows_the_line_it_came_from():
+    long = "We met about the launch and agreed on many things. " * 3
+    note = f"Priya: I saw the draft. I'll review it.\n{long}Ben will book the room. Then lunch."
+    quotes = ["i'll  review it", "Ben will book the room", "Sipho will pay", ""]
+    reply = {
+        "title": "t",
+        "summary": "s",
+        "items": [item(f"Do {i}", source_quote=q) for i, q in enumerate(quotes)],
+    }
+    lines = [i["source_line"] for i in check_items(Extraction.model_validate(reply), note, "Alice")]
+    assert lines == ["Priya: I saw the draft. I'll review it.", "Ben will book the room.", None, None]

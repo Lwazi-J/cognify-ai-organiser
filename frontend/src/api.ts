@@ -24,7 +24,13 @@ export type Task = TaskFields & {
   estimate_assumed: boolean;
 };
 
-export type Candidate = TaskFields & { owner: string | null; is_mine: boolean; due_phrase: string | null };
+export type Candidate = TaskFields & {
+  owner: string | null;
+  is_mine: boolean;
+  due_phrase: string | null;
+  // Shown during review only; not stored. Null when the quote was not found in the note.
+  source_line?: string | null;
+};
 export type ReadNote = { id: number; title: string; summary: string; items: Candidate[] };
 
 export type Profile = {

@@ -346,3 +346,4 @@ On narrow screens the week shows as a list of days, and each review row becomes 
 | 2026-12-22 | 0.7 | Added a light theme with a switch (dark stays the default) and a faint logo watermark. Light text colours are darkened to keep contrast. | 40ca82d |
 | 2026-12-22 | 0.8 | The side navigation can be resized from 200 to 420 px by dragging or with the arrow keys, and the width is remembered. | 9fcdec5 |
 | 2026-12-23 | 0.9 | Calendar lists imports and can remove one. | Remove-import commit |
+| 2026-12-23 | 1.0 | Review items show the line of the note they came from. | Phase 3 commit |

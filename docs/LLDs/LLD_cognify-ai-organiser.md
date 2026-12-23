@@ -1,6 +1,6 @@
 # Cognify Low Level Design
 
-Version 1.2
+Version 1.3
 
 **Status:** Signed off
 
@@ -122,7 +122,7 @@ The model is `gemini-3.5-flash-lite` unless `LLM_MODEL` names another. Each requ
 
 | # | Call | Input | Output |
 |---|---|---|---|
-| 1 | Extract note | Note text, date written, user's name | `title`, `summary`, `items[]`: `title`, `owner`, `owner_phrase`, `due_date`, `due_phrase`, `category`, `group_name` |
+| 1 | Extract note | Note text, date written, user's name | `title`, `summary`, `items[]`: `title`, `source_quote`, `owner`, `owner_phrase`, `due_date`, `due_phrase`, `category`, `group_name` |
 | 2 | Read timetable | Text, or the PDF or image itself, and the type | `entries[]`: `title`, `date` or `weekday`, `start`, `end`, `group_name` |
 | 3 | Answer | Question, up to 5 notes with ids and dates | `answer`, `note_ids[]`, `found` |
 
@@ -132,7 +132,8 @@ Server checks:
 2. `is_mine` is true when the owner is "Me" or the user's name. An item with no owner is offered as the user's own and can be unticked.
 3. A timetable entry lacking a date or weekday, or a time, is flagged and cannot be confirmed until filled.
 4. A weekly class entry is expanded until the "repeat until" date the user gives.
-5. An answer is shown only if `found` is true and every id in `note_ids` was supplied; otherwise "Not found in your notes".
+5. `source_line` is the line of the note holding `source_quote` (the sentence, if the line is over 160 characters); it is empty if the quote is not in the note. It is shown during review and not stored with the task.
+6. An answer is shown only if `found` is true and every id in `note_ids` was supplied; otherwise "Not found in your notes".
 
 ### 3.3 Planning rules
 
@@ -403,3 +404,4 @@ None.
 | 2026-12-22 | 1.0 | First draft. | c673cbf |
 | 2026-12-22 | 1.1 | Updated to match the build: the model and its timeout, the planner rules, the transcript owner check and the folder layout. | 9fcdec5 |
 | 2026-12-23 | 1.2 | Added removing an import. | Remove-import commit |
+| 2026-12-23 | 1.3 | Added the source line in review. | Phase 3 commit |

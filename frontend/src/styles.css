@@ -262,6 +262,8 @@ input[type="file"] { padding: 8px; }
 .agenda time { min-width: 210px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .agenda li.imported { align-items: center; justify-content: space-between; }
 .imported p { margin: 0; }
+.source { margin: 0; padding: 6px 12px; border-left: 3px solid var(--purple); font-size: 14px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.source .label { display: block; margin: 0 0 2px; }
 .all-day { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 .all-day span { padding: 4px 12px; border: 1px solid var(--border); border-radius: 999px; font-size: 14px; color: var(--muted); }
 .item.flagged { border-color: var(--warning); }

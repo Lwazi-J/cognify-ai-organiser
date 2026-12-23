@@ -19,9 +19,9 @@ messy note → Gemini reads it → server checks it → you review → task list
 ```
 
 1. **You add a note** (up to 2,000 words) and the date it was written, so that words like "tomorrow" can be dated.
-2. **The model reads it** (Gemini, `gemini-3.5-flash-lite`) and replies in a fixed shape: title, summary and action items. For each owner and date it must quote the words it relied on.
+2. **The model reads it** (Gemini, `gemini-3.5-flash-lite`) and replies in a fixed shape: title, summary and action items. For each action, owner and date it must quote the words it relied on.
 3. **The server checks the quotes.** If the note does not contain them, the owner or date is cleared.
-4. **You review.** You can edit or untick any item. Nothing becomes a task until you confirm.
+4. **You review.** Each item shows the line of your note it came from. You can edit or untick any item. Nothing becomes a task until you confirm.
 5. **Code, not the model, makes the plan.** Tasks are ranked: overdue, due today, due soon (or an exam in that module within a week), later, then undated. Each takes the earliest free time before it is due, around work hours and bookings. A task with no time estimate counts as one hour.
 6. **Bedtime** is worked out from tomorrow's first commitment (or a 07:00 wake-up), less your sleep and getting-ready time. Night shifts are handled.
 
@@ -165,7 +165,6 @@ The tests passed, because they only used the sentence shapes the AI had in mind.
 
 ## What I would improve
 
-- Show the line each action came from during review, so checking is quicker.
 - Read notes in the background, so "Add note" returns at once.
 - Search by meaning, so differently worded questions find the note.
 - Look back and ahead by week.

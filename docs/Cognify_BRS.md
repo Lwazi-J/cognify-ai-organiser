@@ -372,6 +372,7 @@ Every write is validated, and nothing extracted by the AI model is stored as a t
 1. An item is owned by someone else: it is saved as that person's and stays out of the user's Today plan.
 
 **Acceptance Criteria**:
+- [ ] Each item read from a note shows the line it came from; a quote that is not in the note is not shown, and the item says so.
 - [ ] No extracted item becomes a task without confirmation.
 - [ ] Removed items do not appear in the task list.
 - [ ] A task owned by another person never appears in the Today plan.
@@ -967,3 +968,4 @@ None.
 | 2026-12-22 | 0.6 | Added adding and editing tasks with time estimates, and deleting a note. | c673cbf |
 | 2026-12-22 | 0.7 | Set the night-shift sleep rule, scanned timetables and local submission. | c673cbf |
 | 2026-12-23 | 0.8 | Added removing an import (Story 1.7). | Remove-import commit |
+| 2026-12-23 | 0.9 | Review shows the line each item came from. | Phase 3 commit |

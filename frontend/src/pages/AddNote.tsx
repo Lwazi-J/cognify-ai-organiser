@@ -99,6 +99,12 @@ export default function AddNote() {
               <input type="checkbox" checked={row.keep} onChange={(e) => update(row.key, { keep: e.target.checked })} />
               Keep
             </label>
+            {row.source_line && (
+              <p className="source wide"><span className="label">From your note</span>{row.source_line}</p>
+            )}
+            {row.source_line === null && (
+              <p className="source wide muted">No matching line was found in your note. Check this one carefully.</p>
+            )}
             <label className="wide">
               Action
               <input value={row.title} required={row.keep} maxLength={300}
