@@ -75,7 +75,8 @@ def test_the_week_moves_forward_and_back(page):
 
 def test_no_screen_scrolls_sideways_on_a_phone(page):
     save_note(page)
-    page.set_viewport_size({"width": 390, "height": 844})
+    # The narrowest common phone; fonts differ between systems, so leave no slack.
+    page.set_viewport_size({"width": 320, "height": 700})
     for path in ("today", "week", "tasks", "add", "ask", "calendar", "settings"):
         page.goto(f"/#/{path}")
         expect(page.locator("main.content h1").first).to_be_visible()
