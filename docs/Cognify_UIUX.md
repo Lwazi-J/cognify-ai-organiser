@@ -165,7 +165,7 @@ Stories 1.1, 1.2.
 ```
 
 States:
-- **Reading:** the button shows "Reading your note" and cannot be pressed twice.
+- **Reading:** the box and button are disabled and a message says other screens can be used; coming back, or reloading, shows the progress or the review.
 - **Reading failed:** the text stays in the box with "Could not read the note. Try again."
 - **No actions found:** the summary shows with "No action items found."
 - **Invalid field:** it is outlined and explained, and nothing is saved until it is fixed.
@@ -350,3 +350,4 @@ On narrow screens the week shows as a list of days, and each review row becomes 
 | 2026-12-23 | 0.9 | Calendar lists imports and can remove one. | Remove-import commit |
 | 2026-12-23 | 1.0 | Review items show the line of the note they came from. | Phase 3 commit |
 | 2026-12-23 | 1.1 | Week has previous and next arrows and a This week button. | Phase 2 commit |
+| 2026-12-23 | 1.2 | Add note no longer waits on the screen for the model. | Phase 4 commit |

@@ -221,8 +221,9 @@ The repository is a standalone public submission and takes no code from other re
 | 3 | | Sign out | /auth/logout | POST | 204 | User | Settings |
 | 4 | | Current user | /v1/me | GET | 200 user, profile, calendar status | User | All |
 | 5 | | Save profile | /v1/profile | PUT | 200 profile | User | Setup, Settings |
-| 6 | | Add note | /v1/notes | POST | 201 note with candidates | User | Add note |
-| 7 | | Retry note | /v1/notes/{id}/extract | POST | 200 note with candidates | User | Add note |
+| 6 | | Add note | /v1/notes | POST | 202 note id; read in the background | User | Add note |
+| 7 | | Retry note | /v1/notes/{id}/extract | POST | 202 note id | User | Add note |
+| 7a | | Reading progress | /v1/notes/{id}/reading | GET | 200 status and candidates | User | Add note |
 | 8 | | Confirm items | /v1/notes/{id}/confirm | POST | 201 tasks | User | Review items |
 | 9 | | Read note | /v1/notes/{id} | GET | 200 note | User | Source note |
 | 10 | | Delete note | /v1/notes/{id} | DELETE | 204 | User | Source note |
@@ -396,3 +397,4 @@ None.
 | Date | Version | Change (ideally two sentences, at most three) | Commit |
 |---|---|---|---|
 | 2026-12-22 | 1.0 | First draft. | c673cbf |
+| 2026-12-23 | 1.1 | Notes are read in the background. | Phase 4 commit |

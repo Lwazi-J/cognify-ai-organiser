@@ -32,6 +32,12 @@ export type Candidate = TaskFields & {
   source_line?: string | null;
 };
 export type ReadNote = { id: number; title: string; summary: string; items: Candidate[] };
+export type Reading = ReadNote & {
+  status: "received" | "extracted" | "failed" | "confirmed";
+  text: string;
+  written_on: string;
+  error: string | null;
+};
 
 export type Profile = {
   kind: "student" | "employee" | "both";
@@ -113,7 +119,7 @@ export type Preview =
   | { id: number; type: "class" | "exam"; entries: TimetableEntry[] };
 
 export class ApiError extends Error {
-  constructor(message: string, readonly noteId?: number) {
+  constructor(message: string, readonly status?: number) {
     super(message);
   }
 }
@@ -133,7 +139,7 @@ async function send<T>(method: string, url: string, body?: unknown): Promise<T> 
   if (response.status === 401 && url !== "/v1/me") window.location.assign("/");
   if (!response.ok) {
     const error = (await response.json().catch(() => null))?.error;
-    throw new ApiError(error?.message ?? `Request failed: ${response.status}`, error?.note_id);
+    throw new ApiError(error?.message ?? `Request failed: ${response.status}`, response.status);
   }
   return response.status === 204 ? (undefined as T) : response.json();
 }
@@ -148,8 +154,9 @@ export async function fetchMe(): Promise<User | null> {
 
 export const signOut = () => send<void>("POST", "/auth/logout");
 export const readNote = (text: string, written_on: string) =>
-  send<ReadNote>("POST", "/v1/notes", { text, written_on });
-export const retryNote = (id: number) => send<ReadNote>("POST", `/v1/notes/${id}/extract`);
+  send<{ id: number }>("POST", "/v1/notes", { text, written_on });
+export const retryNote = (id: number) => send<{ id: number }>("POST", `/v1/notes/${id}/extract`);
+export const getReading = (id: number) => send<Reading>("GET", `/v1/notes/${id}/reading`);
 export const confirmNote = (id: number, items: Candidate[]) =>
   send<Task[]>("POST", `/v1/notes/${id}/confirm`, { items });
 export const listTasks = () => send<Task[]>("GET", "/v1/tasks");

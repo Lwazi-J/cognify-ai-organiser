@@ -1,9 +1,13 @@
 import { Plus, Sparkles } from "lucide-react";
-import { useState, type FormEvent } from "react";
-import { confirmNote, readNote, retryNote, today, type Candidate, type ReadNote } from "../api";
+import { useEffect, useState, type FormEvent } from "react";
+import { ApiError, confirmNote, getReading, readNote, retryNote, today, type Candidate, type ReadNote } from "../api";
 import Icon from "../components/Icon";
 
 type Row = Candidate & { keep: boolean; key: number };
+
+// The note being read or reviewed, so that leaving the screen does not lose it.
+const PENDING = "cognify-pending-note";
+const pendingId = () => Number(localStorage.getItem(PENDING)) || undefined;
 
 let nextKey = 0;
 const toRow = (item: Candidate): Row => ({ ...item, keep: true, key: nextKey++ });
@@ -12,12 +16,63 @@ export default function AddNote() {
   const [text, setText] = useState("");
   const [writtenOn, setWrittenOn] = useState(today);
   const [busy, setBusy] = useState(false);
+  const [waiting, setWaiting] = useState(pendingId);
   const [error, setError] = useState("");
   const [savedNote, setSavedNote] = useState<{ id: number; text: string; writtenOn: string }>();
   const [note, setNote] = useState<ReadNote>();
   const [rows, setRows] = useState<Row[]>([]);
   const [edited, setEdited] = useState(false);
   const [done, setDone] = useState("");
+
+  useEffect(() => {
+    if (waiting === undefined) return;
+    let current = true;
+    let timer: number | undefined;
+    const check = async () => {
+      try {
+        const found = await getReading(waiting);
+        if (!current) return;
+        setText(found.text);
+        setWrittenOn(found.written_on);
+        setSavedNote({ id: found.id, text: found.text, writtenOn: found.written_on });
+        if (found.status === "received") {
+          timer = window.setTimeout(check, 1500);
+          return;
+        }
+        if (found.status === "extracted") {
+          setNote(found);
+          setRows(found.items.map(toRow));
+          setEdited(false);
+          setError("");
+        } else if (found.status === "failed") {
+          setError(found.error ?? "Could not read the note.");
+        } else {
+          forget();
+          setText("");
+        }
+        setWaiting(undefined);
+      } catch (failure) {
+        if (!current) return;
+        if (failure instanceof ApiError && failure.status === 404) {
+          forget();
+          setWaiting(undefined);
+          return;
+        }
+        setError((failure as Error).message);
+        timer = window.setTimeout(check, 3000);
+      }
+    };
+    check();
+    return () => {
+      current = false;
+      window.clearTimeout(timer);
+    };
+  }, [waiting]);
+
+  function forget() {
+    localStorage.removeItem(PENDING);
+    setSavedNote(undefined);
+  }
 
   async function read(event: FormEvent) {
     event.preventDefault();
@@ -27,14 +82,11 @@ export default function AddNote() {
     try {
       // Retry the stored note unless the user has changed the text or date since.
       const unchanged = savedNote && savedNote.text === text && savedNote.writtenOn === writtenOn;
-      const result = unchanged ? await retryNote(savedNote.id) : await readNote(text, writtenOn);
-      setNote(result);
-      setRows(result.items.map(toRow));
-      setEdited(false);
+      const { id } = unchanged ? await retryNote(savedNote.id) : await readNote(text, writtenOn);
+      localStorage.setItem(PENDING, String(id));
+      setWaiting(id);
     } catch (failure) {
-      const { message, noteId } = failure as { message: string; noteId?: number };
-      if (noteId) setSavedNote({ id: noteId, text, writtenOn });
-      setError(message);
+      setError((failure as Error).message);
     } finally {
       setBusy(false);
     }
@@ -59,7 +111,7 @@ export default function AddNote() {
   function discard() {
     if (edited && !window.confirm("Discard your changes to these items?")) return;
     setNote(undefined);
-    setSavedNote(undefined);
+    forget();
   }
 
   async function save(event: FormEvent) {
@@ -71,7 +123,7 @@ export default function AddNote() {
       const items = rows.filter((row) => row.keep).map(({ keep, key, ...item }) => item);
       const tasks = await confirmNote(note.id, items);
       setNote(undefined);
-      setSavedNote(undefined);
+      forget();
       setText("");
       setDone(`Saved ${tasks.length} task${tasks.length === 1 ? "" : "s"}.`);
     } catch (failure) {
@@ -160,19 +212,22 @@ export default function AddNote() {
       <div className="card stack">
       <label className="date">
         Written on
-        <input type="date" value={writtenOn} required onChange={(e) => setWrittenOn(e.target.value)} />
+        <input type="date" value={writtenOn} required disabled={waiting !== undefined} onChange={(e) => setWrittenOn(e.target.value)} />
       </label>
       <label>
         Meeting notes or a transcript
-        <textarea rows={12} value={text} required placeholder="e.g. Stand-up: I’ll send the client summary by Friday. Lerato will book the room…" onChange={(e) => setText(e.target.value)} />
+        <textarea rows={12} value={text} required disabled={waiting !== undefined} placeholder="e.g. Stand-up: I’ll send the client summary by Friday. Lerato will book the room…" onChange={(e) => setText(e.target.value)} />
       </label>
       <p className="muted small">
         Your note is sent to Google’s AI model to be read. On the free tier Google may use it to improve its products.
       </p>
+      {waiting !== undefined && (
+        <p role="status" className="banner">Reading your note. You can use other screens; come back here to check it.</p>
+      )}
       {error && <p role="alert" className="notice">{error}</p>}
-      <button type="submit" className="primary" disabled={busy}>
+      <button type="submit" className="primary" disabled={busy || waiting !== undefined}>
         <Sparkles size={18} aria-hidden="true" />
-        {busy ? "Reading your note…" : "Read my note"}
+        {busy || waiting !== undefined ? "Reading your note…" : "Read my note"}
       </button>
       </div>
     </form>

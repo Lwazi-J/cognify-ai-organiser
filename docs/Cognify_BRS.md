@@ -341,6 +341,7 @@ Every write is validated, and nothing extracted by the AI model is stored as a t
 2. The note has no action items: Cognify returns the summary and says none were found.
 
 **Acceptance Criteria**:
+- [ ] Adding a note returns at once; the user can leave the screen while it is read and finds the review on return.
 - [ ] A note with no owner or date for an action yields empty owner and date fields.
 - [ ] A relative date is resolved against the note date and the original words are shown.
 - [ ] A failed request loses none of the pasted text.
@@ -971,3 +972,4 @@ None.
 | 2026-12-23 | 0.8 | Added removing an import (Story 1.7). | Remove-import commit |
 | 2026-12-23 | 0.9 | Review shows the line each item came from. | Phase 3 commit |
 | 2026-12-23 | 0.10 | The week view moves to other weeks. | Phase 2 commit |
+| 2026-12-23 | 0.11 | Notes are read in the background. | Phase 4 commit |

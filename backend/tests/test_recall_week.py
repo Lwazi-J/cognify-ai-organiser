@@ -35,7 +35,8 @@ class FakeModel:
 def saved_note(app, client, google):
     google.sign_in(client)
     app.state.llm = FakeModel()
-    note = client.post("/v1/notes", json={"text": NOTE, "written_on": "2026-12-22"}, headers=APP).json()
+    added = client.post("/v1/notes", json={"text": NOTE, "written_on": "2026-12-22"}, headers=APP).json()
+    note = client.get(f"/v1/notes/{added['id']}/reading").json()
     client.post(f"/v1/notes/{note['id']}/confirm", json={"items": note["items"]}, headers=APP)
     return note["id"]
 

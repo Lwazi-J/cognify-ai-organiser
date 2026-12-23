@@ -3,7 +3,9 @@ import json
 import pytest
 from fastapi.testclient import TestClient
 
+from app.db import connect
 from app.llm import LlmError
+from app.main import create_app
 from app.models import Extraction
 from app.services.notes import check_items
 
@@ -63,6 +65,15 @@ def add_note(client, text=NOTE):
     return client.post("/v1/notes", json={"text": text, "written_on": "2026-12-22"}, headers=APP)
 
 
+def reading(client, note_id):
+    return client.get(f"/v1/notes/{note_id}/reading").json()
+
+
+def read_note(client, text=NOTE):
+    """Add a note and return what the screen then asks for. Tests run the reading at once."""
+    return reading(client, add_note(client, text).json()["id"])
+
+
 def confirm(client, note_id, items):
     return client.post(f"/v1/notes/{note_id}/confirm", json={"items": items}, headers=APP)
 
@@ -72,7 +83,7 @@ def keep(entry):
 
 
 def test_unsupported_date_and_owner_are_cleared(alice, model):
-    items = add_note(alice).json()["items"]
+    items = read_note(alice)["items"]
     assert (items[0]["owner"], items[0]["due_at"], items[0]["due_phrase"]) == (
         "Me",
         "2026-12-25",
@@ -101,7 +112,7 @@ def test_speaker_label_names_the_owner():
 
 
 def test_only_confirmed_items_become_tasks(alice, model):
-    note = add_note(alice).json()
+    note = read_note(alice)
     assert alice.get("/v1/tasks").json() == []
     saved = confirm(alice, note["id"], [keep(note["items"][0])])
     assert saved.status_code == 201
@@ -111,7 +122,7 @@ def test_only_confirmed_items_become_tasks(alice, model):
 
 
 def test_confirming_twice_saves_once(alice, model):
-    note = add_note(alice).json()
+    note = read_note(alice)
     confirm(alice, note["id"], [keep(note["items"][0])])
     assert confirm(alice, note["id"], [keep(note["items"][0])]).status_code == 409
     assert len(alice.get("/v1/tasks").json()) == 1
@@ -119,18 +130,33 @@ def test_confirming_twice_saves_once(alice, model):
 
 def test_failed_extraction_keeps_note_and_can_retry(alice, model):
     model.replies = [LlmError("quota"), json.dumps(REPLY)]
-    failed = add_note(alice)
-    note_id = failed.json()["error"]["note_id"]
-    assert failed.status_code == 502
-    retried = alice.post(f"/v1/notes/{note_id}/extract", headers=APP)
-    assert retried.status_code == 200 and len(retried.json()["items"]) == 3
+    failed = read_note(alice)
+    assert failed["status"] == "failed" and failed["text"] == NOTE and "try again" in failed["error"]
+    assert alice.post(f"/v1/notes/{failed['id']}/extract", headers=APP).status_code == 202
+    retried = reading(alice, failed["id"])
+    assert retried["status"] == "extracted" and len(retried["items"]) == 3 and retried["error"] is None
 
 
 def test_reply_in_the_wrong_shape_is_retried_once(alice, model):
     model.replies = ["not json", json.dumps(REPLY)]
-    assert add_note(alice).status_code == 201
+    assert read_note(alice)["status"] == "extracted"
     model.replies = ["not json", "still not json", json.dumps(REPLY)]
-    assert add_note(alice).status_code == 502
+    assert read_note(alice)["status"] == "failed"
+
+
+def test_an_unexpected_error_does_not_leave_a_note_being_read(alice, model):
+    model.replies = [RuntimeError("boom")]
+    assert read_note(alice)["status"] == "failed"
+
+
+def test_a_note_being_read_is_not_read_twice(app, alice, model, settings):
+    note = read_note(alice)
+    with connect(settings.database_path) as db:
+        db.execute("UPDATE notes SET status = 'received' WHERE id = ?", (note["id"],))
+    assert alice.post(f"/v1/notes/{note['id']}/extract", headers=APP).status_code == 409
+    assert confirm(alice, note["id"], []).status_code == 409
+    create_app(settings)  # a restart ends a reading that was cut off
+    assert "interrupted" in reading(alice, note["id"])["error"]
 
 
 def test_empty_and_long_notes_are_refused(alice, model):
@@ -174,7 +200,7 @@ def test_writes_need_the_app_header(alice):
 
 
 def test_another_users_note_and_task_are_not_found(app, alice, google, model):
-    note = add_note(alice).json()
+    note = read_note(alice)
     task = alice.post("/v1/tasks", json={"title": "x", "category": "work"}, headers=APP).json()
     bob = TestClient(app, follow_redirects=False)
     google.who = "bob"
@@ -183,6 +209,7 @@ def test_another_users_note_and_task_are_not_found(app, alice, google, model):
     assert bob.patch(f"/v1/tasks/{task['id']}", json={"status": "done"}, headers=APP).status_code == 404
     assert confirm(bob, note["id"], []).status_code == 404
     assert bob.post(f"/v1/notes/{note['id']}/extract", headers=APP).status_code == 404
+    assert bob.get(f"/v1/notes/{note['id']}/reading").status_code == 404
 
 
 def test_each_item_shows_the_line_it_came_from():

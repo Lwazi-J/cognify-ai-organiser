@@ -40,6 +40,7 @@ CREATE TABLE IF NOT EXISTS notes (
     summary         TEXT NOT NULL DEFAULT '',
     status          TEXT NOT NULL CHECK (status IN ('received', 'extracted', 'confirmed', 'failed')),
     candidates_json TEXT,
+    error           TEXT,
     created_at      TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -105,6 +106,7 @@ END;
 ADDED_COLUMNS = [
     ("commitments", "import_id", "INTEGER REFERENCES imports(id)"),
     ("tasks", "import_id", "INTEGER REFERENCES imports(id)"),
+    ("notes", "error", "TEXT"),
 ]
 
 

@@ -16,6 +16,7 @@ from .db import init_db
 from .errors import ApiError
 from .llm import GeminiClient
 from .routes import calendar, imports, notes, plan, profile, questions, tasks
+from .services.notes import fail_interrupted
 
 WEB_DIST = BACKEND_DIR.parent / "frontend" / "dist"
 
@@ -49,6 +50,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     settings = settings or load_settings()
     init_db(settings.database_path)
+    fail_interrupted(settings.database_path)
 
     app = FastAPI(title="Cognify")
     app.state.settings = settings

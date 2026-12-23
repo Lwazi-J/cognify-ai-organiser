@@ -1,6 +1,6 @@
 # Cognify Low Level Design
 
-Version 1.4
+Version 1.5
 
 **Status:** Signed off
 
@@ -106,7 +106,7 @@ Every table except `users` has `user_id`. Times are stored in UTC and shown in t
 | 1 | `users` | `id`, `google_sub` (unique), `email`, `name` |
 | 2 | `profiles` | `user_id`, `kind` (student, employee, both), `work_days`, `work_start`, `work_end`, `sleep_hours` (8), `ready_hours` (1), `travel_hours` (1), `timezone` |
 | 3 | `google_tokens` | `user_id`, `refresh_token_enc`, `calendar_granted`, `last_read_at` |
-| 4 | `notes` | `id`, `text`, `written_on`, `title`, `summary`, `status`, `candidates_json`, `created_at` |
+| 4 | `notes` | `id`, `text`, `written_on`, `title`, `summary`, `status`, `candidates_json`, `error` (null), `created_at` |
 | 5 | `tasks` | `id`, `title`, `owner`, `is_mine`, `category` (work, study), `group_name`, `due_at`, `due_phrase`, `priority` (high, medium, low), `estimate_hours` (null), `status` (open, done), `source` (note, exam, typed), `note_id` (null), `import_id` (null), `created_at` |
 | 6 | `commitments` | `id`, `title`, `starts_at`, `ends_at`, `all_day`, `kind` (event, class, exam), `source` (google, file), `group_name`, `import_id` (null) |
 | 7 | `imports` | `id`, `type` (calendar, class, exam), `status` (preview, imported, discarded), `entries_json` |
@@ -169,10 +169,10 @@ Errors have the shape `{ "error": { "code", "message", "field", "request_id" } }
 | 2 | 401 | No session, or signed out |
 | 3 | 403 | Calendar permission missing or ended |
 | 4 | 404 | Not found, including another user's record |
-| 5 | 409 | Confirming a note or import twice |
+| 5 | 409 | Confirming a note or import twice; reading a note already being read |
 | 6 | 413 | Upload over 5 MB |
 | 7 | 422 | Invalid field |
-| 8 | 502 | Model or Google failure |
+| 8 | 502 | Model or Google failure (a note's model failure is reported by its reading status) |
 
 Writes require the header `X-Cognify: 1`.
 
@@ -219,19 +219,24 @@ sequenceDiagram
     participant L as llm
     W->>N: POST /v1/notes
     N->>D: save RECEIVED
-    N->>L: extract
+    N-->>W: 202 note id
+    N->>L: extract (after the reply)
     alt model fails or reply invalid twice
-        N->>D: set FAILED
-        N-->>W: 502 with note id
+        N->>D: set FAILED with a message
     else success
         N->>N: clear unsupported owners and dates
         N->>D: set EXTRACTED with candidates
-        N-->>W: 201 summary and candidates
-        W->>N: POST /v1/notes/{id}/confirm
-        N->>D: insert tasks, set CONFIRMED (one transaction)
-        N-->>W: 201 tasks
     end
+    loop every 1.5 s while RECEIVED
+        W->>N: GET /v1/notes/{id}/reading
+        N-->>W: status, and candidates or message
+    end
+    W->>N: POST /v1/notes/{id}/confirm
+    N->>D: insert tasks, set CONFIRMED (one transaction)
+    N-->>W: 201 tasks
 ```
+
+At start-up, a note still RECEIVED is set to FAILED, as its reading was cut off. A note cannot be read twice at once (409). The page remembers the pending note's id, so leaving or reloading does not lose it.
 
 ### 4.3 Refresh calendar
 
@@ -406,3 +411,4 @@ None.
 | 2026-12-23 | 1.2 | Added removing an import. | Remove-import commit |
 | 2026-12-23 | 1.3 | Added the source line in review. | Phase 3 commit |
 | 2026-12-23 | 1.4 | The week plan takes a week offset. | Phase 2 commit |
+| 2026-12-23 | 1.5 | Notes are read in the background. | Phase 4 commit |
