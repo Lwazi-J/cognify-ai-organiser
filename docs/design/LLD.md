@@ -295,7 +295,7 @@ sequenceDiagram
 |---|---|---|---|
 | 1 | Calendar file | Parse with `icalendar`, expand repeats to 60 days, save preview, insert on confirm, ignoring duplicates | 400 naming accepted types |
 | 2 | Timetable | CSV and text are sent as text; PDF, JPG and PNG are sent as files to the model (call 2); preview, confirm; each exam also inserts a study task | 400 for other types or if no entries are found; 502 if the model fails |
-| 3 | Remove an import | `DELETE /v1/imports/{id}` deletes the commitments and exam tasks carrying its `import_id` and marks it discarded; `GET /v1/calendar` lists the imports that still have entries | 404 if it is not the user's or was not imported |
+| 3 | Remove an import | `DELETE /v1/imports/{id}` deletes the commitments and exam tasks carrying its `import_id` and marks it discarded; `GET /v1/calendar` lists file entries with no `import_id` as one "earlier" item with id 0, and lists the imports that still have entries | 404 if it is not the user's or was not imported |
 | 4 | Question | Rank the user's notes by embedding (notes without one get it, 20 at a time) and by FTS5, take up to 5 in turn from each, model call 3, check ids | Without embeddings, words only; no notes returns "Not found"; 502 if the answer call fails |
 
 ## 5. Messaging and notifications
@@ -424,3 +424,4 @@ None.
 | 2026-12-23 | 1.7 | Added browser tests in `backend/e2e`, run by CI. The app's own sign-in runs, with Google's ends replaced; there is no test sign-in. | Phase 6 commit |
 | 2026-12-23 | 1.8 | Reorganised folders: screens, server packages, test kinds, documents and samples. No change in behaviour. | Restructure commits |
 | 2026-12-23 | 1.9 | Past weeks: finished tasks are recorded and shown; Google is read 60 days back and older events are kept. | Past-weeks commit |
+| 2026-12-23 | 1.10 | Entries saved before imports were recorded can be removed. | Earlier-imports commit |

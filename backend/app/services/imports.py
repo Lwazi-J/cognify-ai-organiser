@@ -230,14 +230,22 @@ def confirm(path: str, user_id: int, import_id: int, body: ImportConfirmation, z
     return {"added": added, "tasks": exam_tasks}
 
 
+# File entries saved before imports were recorded have no import; they are listed and removed as one.
+EARLIER = 0
+
+
 def saved(path: str, user_id: int) -> list[dict]:
     """Imports whose entries are still there, newest first."""
     with connect(path) as db:
         rows = db.execute(
             """SELECT i.id, i.type, c.title, c.starts_at
                FROM imports i JOIN commitments c ON c.import_id = i.id AND c.user_id = i.user_id
-               WHERE i.user_id = ? ORDER BY i.id DESC, c.starts_at, c.title""",
-            (user_id,),
+               WHERE i.user_id = ?
+               UNION ALL
+               SELECT ?, 'earlier', title, starts_at
+               FROM commitments WHERE user_id = ? AND source = 'file' AND import_id IS NULL
+               ORDER BY 1 DESC, 4, 3""",
+            (user_id, EARLIER, user_id),
         ).fetchall()
     found: dict[int, dict] = {}
     for row in rows:
@@ -255,6 +263,15 @@ def saved(path: str, user_id: int) -> list[dict]:
 def remove(path: str, user_id: int, import_id: int) -> None:
     """Remove the bookings and exam tasks that one import added."""
     with connect(path) as db:
+        if import_id == EARLIER:
+            db.execute(
+                "DELETE FROM commitments WHERE user_id = ? AND source = 'file' AND import_id IS NULL",
+                (user_id,),
+            )
+            db.execute(
+                "DELETE FROM tasks WHERE user_id = ? AND source = 'exam' AND import_id IS NULL", (user_id,)
+            )
+            return
         row = db.execute(
             "SELECT 1 FROM imports WHERE id = ? AND user_id = ? AND status = 'imported'",
             (import_id, user_id),

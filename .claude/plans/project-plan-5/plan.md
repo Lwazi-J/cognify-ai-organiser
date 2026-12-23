@@ -1,6 +1,6 @@
 # Project plan 5: Fix what does not work yet
 
-**Status**: in progress (phase 1 committed; phase 2 in progress)
+**Status**: in progress (phase 1 committed; phases 1 and 2 committed; phase 3 in progress)
 
 ## Goal
 
@@ -11,7 +11,7 @@ Close the limitations listed in the README, and remove each line from it once it
 | # | Phase | Work | Done when | Status |
 |---|---|---|---|---|
 | 1 | Past weeks | Keep Google events already read; read 60 days back; show tasks finished in that week (record when a task is done) | A past week shows its events and finished tasks | done |
-| 2 | Old imports | List file entries that have no import record as "Earlier imports", with Remove | They can be removed, and only they are | waiting |
+| 2 | Old imports | List file entries that have no import record as "Earlier imports", with Remove | They can be removed, and only they are | done |
 | 3 | Review edits | Keep unsaved edits in the browser until Save or discard | Leaving and returning shows the edits | waiting |
 | 4 | Planner | A 10 minute break after 90 minutes of tasks; when a due task does not fit, place by earliest due date if that fits more | Tests show breaks and a task rescued; ranking order shown is unchanged | waiting |
 | 5 | Browser tests | Cover every screen and setting | All pass in CI | waiting |

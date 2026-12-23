@@ -223,3 +223,35 @@ def test_refresh_keeps_events_older_than_it_reads(alice, events, settings):
     alice.post("/v1/calendar/refresh", headers=APP)
     with connect(settings.database_path) as db:
         assert [r["title"] for r in db.execute("SELECT title FROM commitments")] == ["Long ago"]
+
+
+def test_entries_from_before_imports_were_recorded_can_be_removed(app, alice, events, settings):
+    alice.post("/v1/calendar/refresh", headers=APP)
+    app.state.llm.entries = [entry("Maths exam", date=str(DAY), start="09:00", end="11:00")]
+    preview = alice.post("/v1/imports/timetable", data={"kind": "exam", "text": "x"}, headers=APP).json()
+    confirm(alice, preview["id"], entries=preview["entries"])
+    with connect(settings.database_path) as db:  # as saved by an earlier version
+        db.execute("UPDATE commitments SET import_id = NULL")
+        db.execute("UPDATE tasks SET import_id = NULL")
+    alice.post("/v1/tasks", json={"title": "Mine", "category": "study"}, headers=APP)
+    preview = upload(alice, ics(("Dentist", "1400", "1500", ""))).json()
+    confirm(alice, preview["id"], keep=[0])
+
+    found = saved(alice)
+    assert [(i["type"], i["count"]) for i in found] == [("calendar", 1), ("earlier", 1)]
+    assert remove(alice, found[1]["id"]).status_code == 204
+    assert [i["type"] for i in saved(alice)] == ["calendar"]
+    assert sorted(titles(alice)) == ["Dentist", "Holiday", "Team meeting"]
+    assert [t["title"] for t in alice.get("/v1/tasks").json()] == ["Mine"]
+
+
+def test_earlier_entries_are_each_users_own(app, alice, google, settings):
+    preview = upload(alice, ics(("Dentist", "1400", "1500", ""))).json()
+    confirm(alice, preview["id"], keep=[0])
+    with connect(settings.database_path) as db:
+        db.execute("UPDATE commitments SET import_id = NULL")
+    bob = TestClient(app, follow_redirects=False)
+    google.who = "bob"
+    google.sign_in(bob)
+    assert saved(bob) == [] and remove(bob, 0).status_code == 204
+    assert titles(alice) == ["Dentist"]

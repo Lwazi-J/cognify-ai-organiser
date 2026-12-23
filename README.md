@@ -169,7 +169,6 @@ A smaller one: with search by meaning, a reworded question was answered "Not fou
 
 - A past week shows bookings and finished tasks. Tasks finished before this was recorded do not appear, and Google events go back only 60 days from the first time the calendar was read.
 - The planner does not reshuffle tasks to fit more in, and allows no breaks.
-- Entries imported before imports could be removed are not listed for removal.
 - Google Calendar reading is tested with a stand-in, not with real events.
 - The browser tests cover the main flows, not every screen or setting.
 

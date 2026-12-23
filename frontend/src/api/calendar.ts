@@ -3,7 +3,7 @@ import { send } from "./client";
 export type CalendarEntry = { title: string; starts_at: string; ends_at: string; all_day: boolean };
 export type SavedImport = {
   id: number;
-  type: ImportKind;
+  type: ImportKind | "earlier"; // saved before imports were recorded
   count: number;
   titles: string[];
   first: string;

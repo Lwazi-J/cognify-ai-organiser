@@ -93,7 +93,8 @@ export default function Calendar() {
   }
 
   function remove(item: SavedImport) {
-    const extra = item.type === "exam" ? " and the study tasks made from them" : "";
+    const extra = item.type === "exam" ? " and the study tasks made from them"
+      : item.type === "earlier" ? " and any study tasks made from exams among them" : "";
     if (!window.confirm(`Remove ${item.count} imported ${item.count === 1 ? "entry" : "entries"}${extra}?`)) return;
     run("remove", async () => {
       await removeImport(item.id);
@@ -246,7 +247,7 @@ export default function Calendar() {
             {state.imports.map((item) => (
               <li key={item.id} className="card imported">
                 <div>
-                  <strong>{KINDS.find((option) => option.value === item.type)?.label}</strong>
+                  <strong>{KINDS.find((option) => option.value === item.type)?.label ?? "Earlier imports"}</strong>
                   <p className="muted small">
                     {item.count} {item.count === 1 ? "entry" : "entries"}, {dayOf(item.first)}
                     {dayOf(item.last) !== dayOf(item.first) && ` to ${dayOf(item.last)}`}
