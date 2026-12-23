@@ -1,4 +1,4 @@
-import type { CalendarEntry } from "../../api";
+import type { Booking, CalendarEntry } from "../../api";
 import { dayOf, parse } from "../../lib/dates";
 
 export { clock, dayOf, parse } from "../../lib/dates";
@@ -44,3 +44,11 @@ export function when(entry: CalendarEntry): string {
   const time = (value: Date) => value.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" });
   return `${dayOf(iso(start))}, ${time(start)}–${time(end)}`;
 }
+
+const KINDS = { event: "Event", class: "Class", exam: "Exam" };
+
+/** What the details card says about a booking. */
+export const detailsOf = (entry: Booking) => ({
+  title: entry.title,
+  lines: [when(entry), KINDS[entry.kind], ...(entry.group_name ? [`Module: ${entry.group_name}`] : [])],
+});

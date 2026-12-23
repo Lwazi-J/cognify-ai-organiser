@@ -1,5 +1,6 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { today } from "../lib/dates";
+import { useDetails, type Details } from "./useDetails";
 
 const HOUR_PX = 60;
 const SHORTEST_PX = 15;
@@ -7,7 +8,7 @@ const SHORTEST_PX = 15;
 const ONE_LINE_PX = 50;
 
 /** Something at a time of day. `start` and `end` are minutes from the start of its column's day. */
-export type Item = { title: string; time: string; kind: string; start: number; end: number };
+export type Item = { title: string; time: string; kind: string; start: number; end: number; details: Details };
 export type Column = {
   day: string;
   name: string;
@@ -55,6 +56,8 @@ export default function Timetable({ columns }: { columns: Column[] }) {
   const template = { gridTemplateColumns: `46px repeat(${columns.length}, minmax(0, 1fr))` };
   const state = (column: Column) => (column.day === today() ? " now" : column.past ? " past" : "");
 
+  const { about, card } = useDetails();
+
   // On a narrow screen, start at today rather than at Monday.
   const box = useRef<HTMLDivElement>(null);
   const firstDay = columns[0]?.day;
@@ -91,15 +94,15 @@ export default function Timetable({ columns }: { columns: Column[] }) {
             {place(column.items).map((item, index) => {
               const size = Math.max(SHORTEST_PX, top(item.end) - top(item.start));
               return (
-                <div key={index} className={`booking ${item.kind}${size < ONE_LINE_PX ? " one-line" : ""}`}
-                  title={`${item.title} ${item.time}`}
+                <button key={index} type="button" {...about(item.details)}
+                  className={`booking ${item.kind}${size < ONE_LINE_PX ? " one-line" : ""}`}
                   style={{
                     top: top(item.start), height: size,
                     left: `${(item.lane / item.lanes) * 100}%`, width: `${100 / item.lanes}%`,
                   }}>
                   <strong>{item.title}</strong>
                   <time>{item.time}</time>
-                </div>
+                </button>
               );
             })}
           </div>
@@ -111,6 +114,7 @@ export default function Timetable({ columns }: { columns: Column[] }) {
           </>
         )}
       </div>
+      {card}
     </div>
   );
 }

@@ -7,16 +7,21 @@ const BLANK: TaskFields = {
   title: "", category: "work", group_name: null, due_at: null, priority: "medium", estimate_hours: null,
 };
 
-function section(task: Task): string {
-  if (task.status === "done") return "Done";
-  if (!task.due_at) return "No date";
-  if (task.overdue) return "Overdue";
+// What matters most: how soon it is due against its priority.
+const BOXES = [
+  { name: "Do now", soon: true, high: true, hint: "High priority, due soon" },
+  { name: "Plan it", soon: false, high: true, hint: "High priority, not due soon" },
+  { name: "Fit it in", soon: true, high: false, hint: "Due soon, other priority" },
+  { name: "Can wait", soon: false, high: false, hint: "Not due soon, other priority" },
+];
+
+/** Overdue, or due within seven days. */
+function dueSoon(task: Task): boolean {
+  if (!task.due_at) return false;
   const inAWeek = new Date(today());
   inAWeek.setDate(inAWeek.getDate() + 7);
-  return task.due_at.slice(0, 10) <= inAWeek.toISOString().slice(0, 10) ? "Next 7 days" : "Later";
+  return task.due_at.slice(0, 10) <= inAWeek.toISOString().slice(0, 10);
 }
-
-const SECTIONS = ["Overdue", "Next 7 days", "Later", "No date", "Done"];
 
 function source(task: Task): string {
   if (task.source === "typed") return "Typed in";
@@ -87,6 +92,46 @@ export default function Tasks() {
   const visible = tasks?.filter(
     (task) => (showDone || task.status === "open") && (filter === "all" || task.category === filter),
   ) ?? [];
+
+  type Box = { key: string; title: string; tone: string; hint?: string; group?: string; tasks: Task[] };
+  const open = visible.filter((task) => task.status === "open");
+  const done = visible.filter((task) => task.status === "done");
+  const boxes: Box[] = byGroup
+    ? [...new Set(visible.map((task) => task.group_name ?? ""))]
+        .sort((x, y) => (x ? (y ? x.localeCompare(y) : -1) : 1))
+        .map((name) => ({
+          key: name, title: name || "Ungrouped", tone: "plain", group: name || undefined,
+          tasks: visible.filter((task) => (task.group_name ?? "") === name),
+        }))
+    : [
+        ...BOXES.map(({ name, soon, high, hint }) => ({
+          key: name, title: name, hint, tone: name.toLowerCase().replace(/ /g, "-"),
+          tasks: open.filter((task) => dueSoon(task) === soon && (task.priority === "high") === high),
+        })),
+        ...(done.length ? [{ key: "Done", title: "Done", tone: "finished", tasks: done }] : []),
+      ];
+
+  const card = (task: Task) => (
+    <li key={task.id} className={`task-card ${task.category}${task.status === "done" ? " completed" : ""}`}>
+      <input type="checkbox" aria-label={`Done: ${task.title}`} checked={task.status === "done"}
+        onChange={(e) => setStatus(task, e.target.checked ? "done" : "open")} />
+      <div>
+        <button type="button" className="link title" onClick={() => edit(task)}>{task.title}</button>
+        <p className="muted small">
+          {task.overdue && <strong className="notice">Overdue · </strong>}
+          {[
+            task.due_at ? `Due ${task.due_at.slice(0, 10)}` : "No date",
+            `${task.priority} priority`,
+            task.estimate_assumed ? "1 h assumed" : `${task.estimate_hours} h`,
+            !task.is_mine && `Owner: ${task.owner ?? "someone else"}`,
+            !task.note_id && source(task),
+          ].filter(Boolean).join(" · ")}
+          {task.note_id && <> · <a href={`#/note/${task.note_id}`}>{source(task)} ›</a></>}
+        </p>
+        <span className={`chip ${task.category}`}>{task.category}</span>
+      </div>
+    </li>
+  );
 
   return (
     <>
@@ -170,53 +215,30 @@ export default function Tasks() {
         <p className="muted">Nothing to do yet. <a href="#/add">Add a note</a> or add a task.</p>
       )}
 
-      {(byGroup
-        ? [...new Set(visible.map((task) => task.group_name ?? ""))].sort((x, y) => (x ? (y ? x.localeCompare(y) : -1) : 1))
-        : SECTIONS
-      ).map((name) => {
-        const group = visible.filter((task) => (byGroup ? (task.group_name ?? "") : section(task)) === name);
-        if (group.length === 0) return null;
-        return (
-          <section key={name}>
-            <h3>
-              {name || "Ungrouped"} <span className="count">{group.length}</span>
-              {byGroup && name && (
-                <button type="button" className="link rename" onClick={() => setRenaming({ old: name, name })}>Rename</button>
+      {visible.length > 0 && (
+        <div className={byGroup ? "boxes" : "boxes focus-grid"}>
+          {boxes.map((box) => (
+            <section key={box.key} className={`card box ${box.tone}`} aria-label={box.title}>
+              <h3>
+                {box.title} <span className="count">{box.tasks.length}</span>
+                {box.group && (
+                  <button type="button" className="link rename" onClick={() => setRenaming({ old: box.group!, name: box.group! })}>Rename</button>
+                )}
+              </h3>
+              {box.hint && <p className="muted small">{box.hint}</p>}
+              {byGroup && box.group && renaming?.old === box.group && (
+                <form className="actions" onSubmit={rename}>
+                  <input autoFocus required maxLength={100} aria-label={`New name for ${box.group}`} value={renaming.name}
+                    onChange={(e) => setRenaming({ ...renaming, name: e.target.value })} />
+                  <button type="submit" className="primary">Rename</button>
+                  <button type="button" className="ghost" onClick={() => setRenaming(undefined)}>Cancel</button>
+                </form>
               )}
-            </h3>
-            {byGroup && renaming?.old === name && (
-              <form className="actions" onSubmit={rename}>
-                <input autoFocus required maxLength={100} aria-label={`New name for ${name}`} value={renaming.name}
-                  onChange={(e) => setRenaming({ ...renaming, name: e.target.value })} />
-                <button type="submit" className="primary">Rename</button>
-                <button type="button" className="ghost" onClick={() => setRenaming(undefined)}>Cancel</button>
-              </form>
-            )}
-            <ul className="tasks">
-              {group.map((task) => (
-                <li key={task.id} className={`card ${task.category}${task.status === "done" ? " completed" : ""}`}>
-                  <input type="checkbox" aria-label={`Done: ${task.title}`} checked={task.status === "done"}
-                    onChange={(e) => setStatus(task, e.target.checked ? "done" : "open")} />
-                  <div>
-                    <button type="button" className="link title" onClick={() => edit(task)}>{task.title}</button>
-                    <p className="muted small">
-                      {[
-                        task.due_at ? `Due ${task.due_at.slice(0, 10)}` : "No date",
-                        `${task.priority} priority`,
-                        task.estimate_assumed ? "1 h assumed" : `${task.estimate_hours} h`,
-                        !task.is_mine && `Owner: ${task.owner ?? "someone else"}`,
-                        !task.note_id && source(task),
-                      ].filter(Boolean).join(" · ")}
-                      {task.note_id && <> · <a href={`#/note/${task.note_id}`}>{source(task)} ›</a></>}
-                    </p>
-                  </div>
-                  <span className={`chip ${task.category}`}>{task.category}</span>
-                </li>
-              ))}
-            </ul>
-          </section>
-        );
-      })}
+              {box.tasks.length === 0 ? <p className="muted small">Nothing here.</p> : <ul className="tasks">{box.tasks.map(card)}</ul>}
+            </section>
+          ))}
+        </div>
+      )}
     </>
   );
 }

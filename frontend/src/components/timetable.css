@@ -27,3 +27,7 @@
 .legend .exam::before { background: var(--pink); }
 .legend .booked::before { background: var(--orange); }
 .legend .hours::before { background: color-mix(in srgb, var(--purple) 30%, transparent); }
+button.booking { font: inherit; color: var(--text); text-align: left; border-width: 0 0 0 3px; border-style: solid; border-left-color: var(--of); cursor: pointer; }
+button.booking:hover, button.booking:focus-visible { filter: brightness(1.2); }
+.details { position: absolute; z-index: 10; display: grid; gap: 4px; padding: 12px 14px; font-size: 14px; background: var(--surface); box-shadow: 0 12px 32px rgb(0 0 0 / 0.35); overflow-wrap: anywhere; }
+.details span { color: var(--muted); }

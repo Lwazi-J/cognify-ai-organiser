@@ -179,14 +179,13 @@ Stories 2.1, 2.2, 2.3, 2.5, 2.6.
 ```
 ┌──────────────────────────────────────────────────────────┐
 │ Tasks   Group by [Due date ▼]  Show done [ ]  [+ Task]   │
-├──────────────────────────────────────────────────────────┤
-│ OVERDUE                                                  │
-│ [ ] Send client summary   High ▼   11 Jan   Source ›     │
-│ THIS WEEK                                                │
-│ [ ] Database assignment   High ▼   12 Jan   Source ›     │
-│ NO DATE                                                  │
-│ [ ] Update slides         Low ▼    add date Source ›     │
-└──────────────────────────────────────────────────────────┘
+├────────────────────────────┬─────────────────────────────┤
+│ DO NOW                     │ PLAN IT                     │
+│ [ ] Send client summary    │ [ ] Submit assignment 2     │
+├────────────────────────────┼─────────────────────────────┤
+│ FIT IT IN                  │ CAN WAIT                    │
+│ [ ] Read chapter 5         │ [ ] Clear old branches      │
+└────────────────────────────┴─────────────────────────────┘
 
 ┌────────────────────────────────────────────┐
 │ ‹ Back      Monday stand-up, 11 Jan 2027   │
@@ -205,7 +204,7 @@ Stories 2.1, 2.2, 2.3, 2.5, 2.6.
 └────────────────────────────────────────────┘
 ```
 
-"Group by" offers due date, and module or project. Source is shown as the note's title, "Timetable", "Calendar" or "Typed in". Selecting a task's title opens the edit form; an estimate that was not given reads "1 h assumed". "Delete note" asks for confirmation, says that its tasks are kept, and a deleted note shows "This note is no longer available."
+"Group by" offers due date, and module or project. By due date the tasks sit in four boxes: **due soon** (overdue or within seven days) against **high priority**. Done tasks have their own box; by module or project there is a box for each. On a narrow screen the boxes stack. Source is shown as the note's title, "Timetable", "Calendar" or "Typed in". Selecting a task's title opens the edit form; an estimate that was not given reads "1 h assumed". "Delete note" asks for confirmation, says that its tasks are kept, and a deleted note shows "This note is no longer available."
 
 ### 5.6 Week
 
@@ -231,6 +230,8 @@ Story 3.4.
 A time grid, the same component as the class timetable. Tasks and bookings sit at their times and overlaps go side by side. Work hours are shaded behind the work tasks placed in them. All-day and finished tasks are listed above each day, free hours and bedtime below. On a narrow screen the grid scrolls inside its box and starts at today.
 
 The arrows move a week at a time, from 52 weeks back to 8 ahead; **This week** returns. A past week shows bookings and finished tasks. Google events are read from 60 days back.
+
+Hovering over an event on the month, class, exam or week grid shows its title, time, type and module. A click or tap keeps the card open; Esc or a click elsewhere closes it.
 
 ### 5.7 Ask
 

@@ -434,3 +434,4 @@ None.
 | 2026-12-23 | 1.13 | Browser tests cover every screen and setting. | Browser-tests commit |
 | 2026-12-23 | 1.14 | The Calendar screen draws month, class week and exam views. `GET /v1/calendar/entries?from=&to=` returns the entries touching those days (at most 63), and `GET /v1/calendar` adds `next`, the date of the next class and exam. | Calendar-views commit |
 | 2026-12-23 | 1.15 | The Week screen is a time grid, sharing `components/Timetable.tsx` with the class timetable. No server change. | Week-grid commit |
+| 2026-12-23 | 1.16 | Tasks are shown in four boxes (due within seven days or not, high priority or not), worked out in the browser. Grid entries have a details card (`components/useDetails.tsx`). No server change. | Tasks-grid commit |

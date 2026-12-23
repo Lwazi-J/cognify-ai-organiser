@@ -215,3 +215,50 @@ def test_each_tab_draws_its_own_view(page, tmp_path):
         page.get_by_role("button", name=tab).click()
         extra = page.evaluate("document.documentElement.scrollWidth - window.innerWidth")
         assert extra <= 0, f"{tab} is {extra}px too wide"
+
+
+def test_tasks_are_boxed_by_what_matters_most(page):
+    soon, later = (date.today() + timedelta(days=days) for days in (1, 30))
+    add_task(page, "Essay", due_at=soon.isoformat(), priority="high")
+    add_task(page, "Thesis", due_at=later.isoformat(), priority="high")
+    add_task(page, "Reading", due_at=soon.isoformat())
+    add_task(page, "Tidy up")
+    page.goto("/#/tasks")
+    for box, title in (
+        ("Do now", "Essay"),
+        ("Plan it", "Thesis"),
+        ("Fit it in", "Reading"),
+        ("Can wait", "Tidy up"),
+    ):
+        expect(page.get_by_role("region", name=box).locator("li")).to_contain_text(title)
+
+
+def test_event_details_show_on_hover_and_stay_on_click(page):
+    header = {"X-Cognify": "1"}
+    page.request.post(
+        "/v1/tasks", data={"title": "Long essay", "category": "study", "estimate_hours": 40}, headers=header
+    )
+    page.goto("/#/calendar")
+    page.get_by_role("button", name="Exam timetable").click()
+    page.get_by_label("or paste the timetable").fill("Databases exam")
+    page.get_by_role("button", name="Read it").click()
+    page.get_by_role("button", name="Import 1").click()
+    page.get_by_role("button", name="Exam timetable").click()
+    entry = page.locator(".month .booking").first
+    card = page.get_by_role("tooltip")
+    entry.hover()
+    expect(card).to_contain_text("Module: Databases")
+    page.locator("h1").hover()
+    expect(card).to_be_hidden()
+    entry.click()
+    page.locator("h1").hover()
+    expect(card).to_be_visible()
+    page.keyboard.press("Escape")
+    expect(card).to_be_hidden()
+    entry.click()
+    page.locator("h1").click()
+    expect(card).to_be_hidden()
+
+    page.goto("/#/week")
+    page.locator(".timetable button.booking", has_text="Long essay").first.click()
+    expect(card).to_contain_text("Study task")

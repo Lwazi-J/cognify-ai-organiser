@@ -6,6 +6,10 @@ import { clock, dayOf, minutesFrom } from "../../lib/dates";
 
 const colour = (block: Block) => (block.kind === "task" ? (block.category ?? "study") : "booked");
 
+const TYPES = { task: "Task", work: "Work", event: "Event", class: "Class", exam: "Exam" };
+const typeOf = (block: Block) =>
+  block.kind === "task" ? (block.category === "work" ? "Work task" : "Study task") : TYPES[block.kind];
+
 function column(day: WeekPlan["days"][number]): Column {
   const at = (block: Block) => ({ start: minutesFrom(day.date, block.start), end: minutesFrom(day.date, block.end) });
   const above = [
@@ -20,6 +24,10 @@ function column(day: WeekPlan["days"][number]): Column {
     shaded: day.blocks.filter((block) => block.kind === "work").map(at),
     items: day.blocks.filter((block) => block.kind !== "work").map((block) => ({
       ...at(block), title: block.title, time: `${clock(block.start)}–${clock(block.end)}`, kind: colour(block),
+      details: {
+        title: block.title,
+        lines: [`${dayOf(block.start)}, ${clock(block.start)}–${clock(block.end)}`, typeOf(block)],
+      },
     })),
     above: above.length ? above : undefined,
     below: day.past ? undefined : (
