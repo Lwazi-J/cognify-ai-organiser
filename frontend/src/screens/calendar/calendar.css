@@ -1,0 +1,5 @@
+/* Calendar */
+input[type="file"] { padding: 8px; }
+.agenda li.imported { align-items: center; justify-content: space-between; }
+.imported p { margin: 0; }
+.item.flagged { border-color: var(--warning); }

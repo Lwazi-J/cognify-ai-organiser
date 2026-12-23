@@ -1,6 +1,6 @@
 import { CalendarCheck, ListChecks, Moon } from "lucide-react";
-import GoogleMark from "../components/GoogleMark";
-import Icon from "../components/Icon";
+import GoogleMark from "./GoogleMark";
+import Icon from "../../components/Icon";
 
 const MESSAGES: Record<string, string> = {
   cancelled: "Sign-in was cancelled. Try again when you are ready.",

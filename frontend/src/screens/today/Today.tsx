@@ -1,8 +1,8 @@
 import { Check, Moon, NotebookPen, Sparkles, TriangleAlert } from "lucide-react";
 import { useEffect, useState } from "react";
-import { changeTask, getCalendar, getPlan, getProfile, refreshCalendar, type Block, type Plan, type PlanTask, type User } from "../api";
-import Icon from "../components/Icon";
-import ProfileForm from "../components/ProfileForm";
+import { changeTask, getCalendar, getPlan, getProfile, refreshCalendar, type Block, type Plan, type PlanTask, type User } from "../../api";
+import Icon from "../../components/Icon";
+import ProfileForm from "../../components/ProfileForm";
 
 // The server sends local times, so the text can be cut without converting.
 const clock = (value: string) => value.slice(11, 16);

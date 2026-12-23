@@ -1,6 +1,7 @@
 import { ChevronLeft, ChevronRight, TriangleAlert } from "lucide-react";
 import { useEffect, useState } from "react";
-import { getWeek, today, type Block, type Week as WeekPlan } from "../api";
+import { getWeek, type Block, type Week as WeekPlan } from "../../api";
+import { today } from "../../lib/dates";
 
 const clock = (value: string) => value.slice(11, 16);
 const colour = (block: Block) => (block.kind === "task" ? (block.category ?? "study") : block.kind === "work" ? "work" : "");

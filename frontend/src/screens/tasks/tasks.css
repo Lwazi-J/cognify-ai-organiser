@@ -1,0 +1,11 @@
+.tasks { list-style: none; margin: 0; padding: 0; }
+.count { margin-left: 4px; padding: 1px 9px; border-radius: 999px; background: var(--raised); letter-spacing: 0; }
+.tasks li { display: flex; gap: 14px; align-items: center; padding: 16px 18px; margin-bottom: 10px; border-left: 4px solid var(--border); }
+.tasks li.work { border-left: 4px solid var(--purple); }
+.tasks li.study { border-left: 4px solid var(--blue); }
+.tasks li:hover { background: var(--raised); }
+.tasks li > div { margin-right: auto; }
+.tasks p { margin: 4px 0 0; }
+.tasks li.completed { opacity: 0.55; }
+.tasks li.completed .title { text-decoration: line-through; }
+h3 .rename { margin-left: 12px; font-size: 12px; letter-spacing: 0; text-transform: none; }

@@ -1,6 +1,6 @@
 import { Moon, Sun } from "lucide-react";
 import { useState } from "react";
-import Icon from "./Icon";
+import Icon from "../components/Icon";
 
 /** Switches between dark and light and remembers the choice. index.html applies it before the page draws. */
 export default function ThemeToggle() {

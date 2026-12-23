@@ -1,0 +1,46 @@
+/* Palette taken from the logo. */
+:root {
+  --bg: #000000;
+  --surface: #0f0f17;
+  --raised: #171724;
+  --border: #2a2a3d;
+  --text: #f4f4f8;
+  --muted: #a9a9bd;
+  --blue: #2f7bf6;
+  --purple: #a558c4;
+  --pink: #ff477d;
+  --orange: #ff7c33;
+  --warning: #ffb26b;
+  --work: #d79bf0;
+  --study: #7cc0ff;
+  --gradient: linear-gradient(100deg, var(--orange), var(--pink) 35%, var(--purple) 68%, var(--blue));
+  font-family: "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+  color: var(--text);
+  --link: #6fa4ff;
+  --fixed: #3a3a52;
+  --dot: #5a5a78;
+  --panel: rgb(15 15 23 / 0.7);
+  --good: #8ee6b0;
+  --watermark: 0.09;
+  color-scheme: dark;
+}
+
+/* The same logo colours on a light page; text colours are darkened to stay readable. */
+:root[data-theme="light"] {
+  --bg: #f7f6fb;
+  --surface: #ffffff;
+  --raised: #f0eef8;
+  --border: #dddaea;
+  --text: #17151f;
+  --muted: #565269;
+  --warning: #9a4a00;
+  --work: #7d2f9c;
+  --study: #1b5cbd;
+  --link: #1b5cbd;
+  --fixed: #c3bfd6;
+  --dot: #a19cb8;
+  --panel: rgb(255 255 255 / 0.75);
+  --good: #16663a;
+  --watermark: 0.11;
+  color-scheme: light;
+}

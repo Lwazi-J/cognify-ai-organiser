@@ -1,18 +1,18 @@
 import { CalendarDays, CalendarRange, Ellipsis, ListChecks, MessageCircleQuestion, NotebookPen, Settings as Cog, Sun } from "lucide-react";
 import { useEffect, useState } from "react";
-import { fetchMe, type User } from "./api";
-import Icon, { IconGradient } from "./components/Icon";
-import SidebarResizer from "./components/SidebarResizer";
-import ThemeToggle from "./components/ThemeToggle";
-import AddNote from "./pages/AddNote";
-import Ask from "./pages/Ask";
-import Calendar from "./pages/Calendar";
-import Note from "./pages/Note";
-import Settings from "./pages/Settings";
-import SignIn from "./pages/SignIn";
-import Tasks from "./pages/Tasks";
-import Today from "./pages/Today";
-import Week from "./pages/Week";
+import { fetchMe, type User } from "../api";
+import Icon, { IconGradient } from "../components/Icon";
+import SidebarResizer from "./SidebarResizer";
+import ThemeToggle from "./ThemeToggle";
+import AddNote from "../screens/add-note/AddNote";
+import Ask from "../screens/ask/Ask";
+import Calendar from "../screens/calendar/Calendar";
+import Note from "../screens/note/Note";
+import Settings from "../screens/settings/Settings";
+import SignIn from "../screens/sign-in/SignIn";
+import Tasks from "../screens/tasks/Tasks";
+import Today from "../screens/today/Today";
+import Week from "../screens/week/Week";
 
 type State = { status: "loading" } | { status: "error" } | { status: "ready"; user: User | null };
 

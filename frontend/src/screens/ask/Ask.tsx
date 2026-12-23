@@ -1,6 +1,6 @@
 import { Sparkles } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
-import { askNotes, listNotes, type Answer, type NoteSummary } from "../api";
+import { askNotes, listNotes, type Answer, type NoteSummary } from "../../api";
 
 export default function Ask() {
   const [question, setQuestion] = useState("");

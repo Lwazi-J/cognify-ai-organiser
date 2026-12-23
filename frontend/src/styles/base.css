@@ -1,0 +1,36 @@
+*, *::before, *::after { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  background:
+    radial-gradient(900px circle at 100% -10%, rgb(47 123 246 / 0.17), transparent 60%),
+    radial-gradient(800px circle at -10% 110%, rgb(255 124 51 / 0.13), transparent 60%),
+    radial-gradient(700px circle at 45% 120%, rgb(165 88 196 / 0.12), transparent 60%),
+    var(--bg);
+  background-attachment: fixed;
+}
+
+/* The logo, large and faint, behind everything. */
+body::after {
+  content: ""; position: fixed; z-index: -1; pointer-events: none;
+  width: min(84vmin, 760px); aspect-ratio: 1; left: 50%; top: 52%; translate: -50% -50%;
+  background: url("/logo.png") center / contain no-repeat; opacity: var(--watermark);
+}
+h1, h2, h3, p { margin-top: 0; }
+h1 { font-size: clamp(30px, 4.5vw, 44px); line-height: 1.08; letter-spacing: -0.02em; margin-bottom: 8px; }
+h2 { font-size: clamp(22px, 3vw, 30px); line-height: 1.2; letter-spacing: -0.01em; margin-bottom: 8px; }
+h3 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted); margin: 28px 0 12px; }
+a { color: var(--link); }
+.muted { color: var(--muted); }
+.small { font-size: 14px; }
+.notice { color: var(--warning); }
+.status { padding: 24px; }
+.wordmark { background: var(--gradient); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.eyebrow, .label {
+  display: flex; gap: 8px; align-items: center; margin-bottom: 6px;
+  font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.14em; color: var(--muted);
+}
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.page { margin-bottom: 24px; }
+.split { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; justify-content: space-between; }
+.split h1 { margin: 0; }

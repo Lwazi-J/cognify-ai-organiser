@@ -1,0 +1,4 @@
+.answer { margin-top: 16px; }
+.answer p { font-size: 18px; }
+.ask { display: flex; flex-wrap: wrap; gap: 12px; }
+.ask input { flex: 1 1 260px; }

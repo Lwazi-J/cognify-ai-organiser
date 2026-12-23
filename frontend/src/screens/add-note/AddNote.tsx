@@ -1,7 +1,8 @@
 import { Plus, Sparkles } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
-import { ApiError, confirmNote, getReading, readNote, retryNote, today, type Candidate, type ReadNote } from "../api";
-import Icon from "../components/Icon";
+import { ApiError, confirmNote, getReading, readNote, retryNote, type Candidate, type ReadNote } from "../../api";
+import { today } from "../../lib/dates";
+import Icon from "../../components/Icon";
 
 type Row = Candidate & { keep: boolean; key: number };
 

@@ -1,6 +1,6 @@
 # Project plan 4: Organise the project structure
 
-**Status**: in progress (phase 1 committed; phase 2 in progress)
+**Status**: in progress (phase 1 committed; phases 1 and 2 committed; phase 3 in progress)
 
 ## Goal
 
@@ -49,7 +49,7 @@ cognify-ai-organiser/
 | # | Phase | Work | Done when | Status |
 |---|---|---|---|---|
 | 1 | Documents and samples | Move and rename; fix links and the sample script | Every link resolves | done |
-| 2 | Screens | Screen folders, split `api.ts` and `styles.css` | Web build and browser tests pass; screens look as before | waiting |
+| 2 | Screens | Screen folders, split `api.ts` and `styles.css` | Web build and browser tests pass; screens look as before | done |
 | 3 | Server | Packages, test folders, requirements folder; fix paths, CI and the demo scripts | All tests and CI pass | waiting |
 | 4 | Clean install | Follow the README on a fresh clone | The app starts | waiting |
 

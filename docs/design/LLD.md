@@ -32,7 +32,13 @@ cognify-ai-organiser/
 │   ├── requirements.txt
 │   └── requirements-dev.txt
 ├── frontend/
-│   ├── src/  (api.ts, App.tsx, pages/, components/)
+│   ├── src/
+│   │   ├── app/               App.tsx, sidebar resizer, theme switch
+│   │   ├── screens/           sign-in, today, week, tasks, add-note, ask, note, calendar, settings
+│   │   ├── components/        Icon, ProfileForm
+│   │   ├── api/               client, account, calendar, notes, plan, tasks
+│   │   ├── lib/               dates
+│   │   └── styles/            tokens, base, controls; index.css sets the order
 │   └── package.json
 ├── samples/
 │   ├── notes/                 three invented note sets and what the model returned

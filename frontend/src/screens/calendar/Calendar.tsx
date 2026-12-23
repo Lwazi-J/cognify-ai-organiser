@@ -3,7 +3,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import {
   confirmImport, getCalendar, readImport, refreshCalendar, removeImport,
   type CalendarEntry, type CalendarState, type ImportKind, type Preview, type SavedImport, type TimetableEntry,
-} from "../api";
+} from "../../api";
 
 const KINDS: { value: ImportKind; label: string }[] = [
   { value: "calendar", label: "Calendar file" },

@@ -1,6 +1,6 @@
 import { ArrowLeft, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
-import { deleteNote, getNote, type Note as SavedNote } from "../api";
+import { deleteNote, getNote, type Note as SavedNote } from "../../api";
 
 export default function Note({ id }: { id: number }) {
   const [note, setNote] = useState<SavedNote>();

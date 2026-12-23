@@ -1,0 +1,15 @@
+/* Setup */
+.choices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.choice { position: relative; justify-items: center; gap: 10px; padding: 20px 8px; border: 1px solid var(--border); border-radius: 16px; color: var(--text); font-weight: 600; font-size: 16px; cursor: pointer; }
+.choice:has(input:checked) { border: 2px solid transparent; background: linear-gradient(var(--raised), var(--raised)) padding-box, var(--gradient) border-box; }
+.choice input, .day input { position: absolute; opacity: 0; }
+.choice:has(input:focus-visible), .day:has(input:focus-visible) { outline: 3px solid var(--blue); outline-offset: 2px; }
+.days { display: flex; flex-wrap: wrap; gap: 8px; }
+.day { position: relative; cursor: pointer; }
+.day span { display: block; padding: 8px 16px; border-radius: 999px; border: 1px solid var(--border); font-weight: 600; }
+.day input:checked + span { color: #0b0b12; background: var(--gradient); border-color: transparent; }
+.fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; align-items: end; }
+
+@media (max-width: 700px) {
+  .choices { grid-template-columns: minmax(0, 1fr); }
+}

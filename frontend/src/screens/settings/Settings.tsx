@@ -1,8 +1,8 @@
 import { CalendarCheck, LogOut } from "lucide-react";
 import { useState } from "react";
-import { signOut, type User } from "../api";
-import Icon from "../components/Icon";
-import ProfileForm from "../components/ProfileForm";
+import { signOut, type User } from "../../api";
+import Icon from "../../components/Icon";
+import ProfileForm from "../../components/ProfileForm";
 
 export default function Settings({ user, onSignedOut }: { user: User; onSignedOut: () => void }) {
   const [saved, setSaved] = useState(false);

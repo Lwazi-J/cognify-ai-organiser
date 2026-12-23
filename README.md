@@ -198,7 +198,12 @@ backend/app/         API: routes → services → database
 backend/tests/       server tests
 backend/e2e/         browser tests of the main flows
 backend/scripts/     runs the sample notes through the model
-frontend/src/        React app: pages, components, api.ts
+frontend/src/
+  app/               app shell, navigation and theme switch
+  screens/           one folder per screen, with its styles
+  components/        shared pieces
+  api/               calls to the server, one file per subject
+  styles/            colours and shared styles
 samples/notes/       invented notes and what the model returned
 samples/calendar/    invented calendar file and timetables
 docs/                requirements, design and AI log
