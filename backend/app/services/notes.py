@@ -7,10 +7,10 @@ from datetime import date
 
 from pydantic import ValidationError
 
-from ..db import connect
-from ..errors import ApiError
-from ..llm import LlmError
-from ..models import Confirmation, Extraction, NewNote
+from ..core.errors import ApiError
+from ..db.database import connect
+from ..llm.client import LlmError
+from ..schemas.notes import Confirmation, Extraction, NewNote
 from . import search, tasks
 
 log = logging.getLogger("cognify")

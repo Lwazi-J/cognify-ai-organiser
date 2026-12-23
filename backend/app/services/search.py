@@ -4,8 +4,8 @@ import json
 import re
 from itertools import zip_longest
 
-from ..db import connect
-from ..llm import LlmError
+from ..db.database import connect
+from ..llm.client import LlmError
 
 LIMIT = 5
 # Notes without an embedding get one when a question is asked, a few at a time.

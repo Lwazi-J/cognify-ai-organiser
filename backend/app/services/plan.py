@@ -4,7 +4,7 @@ from datetime import datetime
 from zoneinfo import ZoneInfo
 
 from .. import planner
-from ..errors import ApiError
+from ..core.errors import ApiError
 from . import commitments, tasks
 from . import profile as profiles
 

@@ -10,10 +10,11 @@ import icalendar
 import recurring_ical_events
 from pydantic import ValidationError
 
-from ..db import connect
-from ..errors import ApiError
-from ..llm import LlmError
-from ..models import ImportConfirmation, TaskFields, Timetable, TimetableEntry
+from ..core.errors import ApiError
+from ..db.database import connect
+from ..llm.client import LlmError
+from ..schemas.imports import ImportConfirmation, Timetable, TimetableEntry
+from ..schemas.tasks import TaskFields
 from . import commitments, tasks
 
 MAX_BYTES = 5 * 1024 * 1024

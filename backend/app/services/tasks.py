@@ -2,9 +2,9 @@
 
 from datetime import date
 
-from ..db import connect
-from ..errors import ApiError
-from ..models import TaskChange, TaskFields
+from ..core.errors import ApiError
+from ..db.database import connect
+from ..schemas.tasks import TaskChange, TaskFields
 
 SELECT = """SELECT t.*, n.title AS note_title FROM tasks t
             LEFT JOIN notes n ON n.id = t.note_id WHERE t.user_id = ?"""

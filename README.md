@@ -58,8 +58,8 @@ Windows PowerShell:
 git clone https://github.com/Lwazi-J/cognify-ai-organiser.git
 cd cognify-ai-organiser\backend
 python -m venv .venv
-.\.venv\Scripts\python -m pip install -r requirements.txt
-.\.venv\Scripts\python -m app.setup_env
+.\.venv\Scripts\python -m pip install -r requirements\base.txt
+.\.venv\Scripts\python -m app.core.setup_env
 cd ..\frontend
 npm ci
 npm run build
@@ -67,7 +67,7 @@ npm run build
 
 macOS or Linux: the same steps, with `/` in paths and `.venv/bin/python` in place of `.\.venv\Scripts\python`.
 
-`app.setup_env` creates `backend/.env` with fresh session and encryption secrets.
+`app.core.setup_env` creates `backend/.env` with fresh session and encryption secrets.
 
 ### 2. Create a Google sign-in client
 
@@ -101,7 +101,7 @@ Open <http://localhost:8000> and sign in. Google warns that the app is not verif
 
 ```powershell
 cd backend
-.\.venv\Scripts\python -m pip install -r requirements-dev.txt
+.\.venv\Scripts\python -m pip install -r requirements\dev.txt
 .\.venv\Scripts\python -m pytest -q
 .\.venv\Scripts\python -m ruff check .
 .\.venv\Scripts\python -m ruff format --check .
@@ -112,9 +112,9 @@ The tests use stand-ins for Google and the model, so they need no keys or networ
 Browser tests of the main flows run the real app in a browser. Build the web app first (`npm run build`), then from `backend/`:
 
 ```powershell
-.\.venv\Scripts\python -m pip install -r requirements-e2e.txt
+.\.venv\Scripts\python -m pip install -r requirements\e2e.txt
 .\.venv\Scripts\python -m playwright install chromium
-.\.venv\Scripts\python -m pytest e2e -q
+.\.venv\Scripts\python -m pytest tests\e2e -q
 ```
 
 ## Tested on three sets of notes
@@ -192,11 +192,16 @@ A smaller one: with search by meaning, a reworded question was answered "Not fou
 ## Project layout
 
 ```
-backend/app/         API: routes → services → database
+backend/app/         API: api → services → db
+  api/               the web routes, one file per subject
+  services/          what the app does
+  schemas/           request bodies and the model's reply shapes
+  core/              settings, errors and sign-in
+  db/                connection and tables
+  llm/               the only code that talks to the model
   planner.py         ranking and bedtime rules, with no I/O
-  llm.py             the only code that talks to the model
-backend/tests/       server tests
-backend/e2e/         browser tests of the main flows
+backend/tests/       unit, integration and e2e (browser) tests
+backend/requirements/
 backend/scripts/     runs the sample notes through the model
 frontend/src/
   app/               app shell, navigation and theme switch

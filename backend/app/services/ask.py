@@ -2,9 +2,9 @@
 
 from pydantic import ValidationError
 
-from ..errors import ApiError
-from ..llm import LlmError
-from ..models import Answer
+from ..core.errors import ApiError
+from ..llm.client import LlmError
+from ..schemas.questions import Answer
 from .search import best_notes
 
 NOT_FOUND = {"found": False, "answer": "Not found in your notes.", "sources": []}

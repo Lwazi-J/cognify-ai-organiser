@@ -7,10 +7,10 @@ from zoneinfo import ZoneInfo
 import httpx
 from cryptography.fernet import Fernet, InvalidToken
 
-from ..auth import TOKEN_URL
-from ..config import Settings
-from ..db import connect
-from ..errors import ApiError
+from ..core.auth import TOKEN_URL
+from ..core.config import Settings
+from ..core.errors import ApiError
+from ..db.database import connect
 from . import commitments, imports
 from . import profile as profiles
 

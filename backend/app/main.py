@@ -10,12 +10,12 @@ from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.sessions import SessionMiddleware
 
-from . import auth
-from .config import BACKEND_DIR, Settings, load_settings
-from .db import init_db
-from .errors import ApiError
-from .llm import GeminiClient
-from .routes import calendar, imports, notes, plan, profile, questions, tasks
+from .api import calendar, imports, notes, plan, profile, questions, tasks
+from .core import auth
+from .core.config import BACKEND_DIR, Settings, load_settings
+from .core.errors import ApiError
+from .db.database import init_db
+from .llm.client import GeminiClient
 from .services.notes import fail_interrupted
 
 WEB_DIST = BACKEND_DIR.parent / "frontend" / "dist"

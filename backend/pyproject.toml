@@ -1,6 +1,7 @@
 [tool.pytest.ini_options]
 pythonpath = ["."]
-testpaths = ["tests"]
+# The browser tests in tests/e2e are run on their own.
+testpaths = ["tests/unit", "tests/integration"]
 
 [tool.ruff]
 line-length = 110

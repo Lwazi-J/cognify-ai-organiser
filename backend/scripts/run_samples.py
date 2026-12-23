@@ -8,8 +8,8 @@ import sys
 import time
 from datetime import date
 
-from app.config import BACKEND_DIR, load_settings
-from app.llm import GeminiClient, LlmError
+from app.core.config import BACKEND_DIR, load_settings
+from app.llm.client import GeminiClient, LlmError
 from app.services import notes
 
 SAMPLES = BACKEND_DIR.parent / "samples" / "notes"

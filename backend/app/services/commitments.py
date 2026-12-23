@@ -3,7 +3,7 @@
 from datetime import UTC, date, datetime, timedelta
 from zoneinfo import ZoneInfo
 
-from ..db import connect
+from ..db.database import connect
 
 
 def to_utc(moment: datetime, zone: ZoneInfo) -> str:

@@ -1,7 +1,7 @@
 """The user's week: what they do and when."""
 
-from ..db import connect
-from ..models import Profile
+from ..db.database import connect
+from ..schemas.profile import Profile
 
 
 def get(path: str, user_id: int) -> dict | None:

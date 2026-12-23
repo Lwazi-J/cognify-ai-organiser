@@ -16,21 +16,17 @@ cognify-ai-organiser/
 ├── backend/
 │   ├── app/
 │   │   ├── main.py            app, request ID, errors, serves the built web app
-│   │   ├── config.py          settings from environment variables
-│   │   ├── setup_env.py       creates .env with fresh secrets
-│   │   ├── db.py              connection and schema
-│   │   ├── auth.py            Google sign-in, session, current user
-│   │   ├── errors.py          the API error type
-│   │   ├── models.py          request bodies and the model's reply shape
-│   │   ├── llm.py             model client
-│   │   ├── routes/            notes, tasks, imports, calendar, plan, profile, questions
-│   │   ├── services/          notes, tasks, imports, calendar, commitments, plan, profile, ask
-│   │   └── planner.py         ranking, free time, bedtime, placing (no I/O)
+│   │   ├── planner.py         ranking, free time, bedtime, placing (no I/O)
+│   │   ├── api/               notes, tasks, imports, calendar, plan, profile, questions
+│   │   ├── services/          notes, tasks, imports, calendar, commitments, plan, profile, search, ask
+│   │   ├── schemas/           request bodies and the model's reply shapes
+│   │   ├── core/              config, errors, setup_env, auth (sign-in, session, current user)
+│   │   ├── db/                database.py: connection and schema
+│   │   └── llm/               client.py: model client
 │   ├── scripts/               run_samples.py
-│   ├── tests/
-│   ├── pyproject.toml         lint and test settings
-│   ├── requirements.txt
-│   └── requirements-dev.txt
+│   ├── tests/                 unit/, integration/, e2e/
+│   ├── requirements/          base.txt, dev.txt, e2e.txt
+│   └── pyproject.toml         lint and test settings
 ├── frontend/
 │   ├── src/
 │   │   ├── app/               App.tsx, sidebar resizer, theme switch
@@ -90,7 +86,7 @@ cognify-ai-organiser/
 
 ```mermaid
 flowchart LR
-    UI["«Web app» cognify-web"] -->|"1 REST /v1"| R["«Module» routes"]
+    UI["«Web app» cognify-web"] -->|"1 REST /v1"| R["«Module» api"]
     R -->|"2 current user"| AU["«Module» auth"]
     R -->|"3 call"| S["«Module» services"]
     R -->|"4 plan"| PL["«Module» planner"]
@@ -426,3 +422,4 @@ None.
 | 2026-12-23 | 1.5 | Notes are read in the background. | Phase 4 commit |
 | 2026-12-23 | 1.6 | Added search by meaning. | Phase 5 commit |
 | 2026-12-23 | 1.7 | Added browser tests in `backend/e2e`, run by CI. The app's own sign-in runs, with Google's ends replaced; there is no test sign-in. | Phase 6 commit |
+| 2026-12-23 | 1.8 | Reorganised folders: screens, server packages, test kinds, documents and samples. No change in behaviour. | Restructure commits |
