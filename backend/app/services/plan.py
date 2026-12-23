@@ -1,6 +1,6 @@
 """Load what the planner needs and convert stored times to the user's time zone."""
 
-from datetime import datetime
+from datetime import UTC, datetime
 from zoneinfo import ZoneInfo
 
 from .. import planner
@@ -17,7 +17,14 @@ def _inputs(path: str, user_id: int) -> tuple:
     zone = ZoneInfo(profile["timezone"])
     entries = commitments.for_user(path, user_id, zone)
     now = datetime.now(zone).replace(tzinfo=None, second=0, microsecond=0)
-    return tasks.list_all(path, user_id), entries, profile, now
+    items = tasks.list_all(path, user_id)
+    for task in items:
+        # Stored in UTC; the week view needs the user's own date.
+        done = task["completed_at"]
+        task["done_on"] = (
+            datetime.fromisoformat(done).replace(tzinfo=UTC).astimezone(zone).date() if done else None
+        )
+    return items, entries, profile, now
 
 
 def today(path: str, user_id: int) -> dict:

@@ -114,7 +114,7 @@ Every table except `users` has `user_id`. Times are stored in UTC and shown in t
 | 2 | `profiles` | `user_id`, `kind` (student, employee, both), `work_days`, `work_start`, `work_end`, `sleep_hours` (8), `ready_hours` (1), `travel_hours` (1), `timezone` |
 | 3 | `google_tokens` | `user_id`, `refresh_token_enc`, `calendar_granted`, `last_read_at` |
 | 4 | `notes` | `id`, `text`, `written_on`, `title`, `summary`, `status`, `candidates_json`, `error` (null), `embedding` (null), `created_at` |
-| 5 | `tasks` | `id`, `title`, `owner`, `is_mine`, `category` (work, study), `group_name`, `due_at`, `due_phrase`, `priority` (high, medium, low), `estimate_hours` (null), `status` (open, done), `source` (note, exam, typed), `note_id` (null), `import_id` (null), `created_at` |
+| 5 | `tasks` | `id`, `title`, `owner`, `is_mine`, `category` (work, study), `group_name`, `due_at`, `due_phrase`, `priority` (high, medium, low), `estimate_hours` (null), `status` (open, done), `completed_at` (null), `source` (note, exam, typed), `note_id` (null), `import_id` (null), `created_at` |
 | 6 | `commitments` | `id`, `title`, `starts_at`, `ends_at`, `all_day`, `kind` (event, class, exam), `source` (google, file), `group_name`, `import_id` (null) |
 | 7 | `imports` | `id`, `type` (calendar, class, exam), `status` (preview, imported, discarded), `entries_json` |
 | 8 | `notes_fts` | SQLite FTS5 index over `notes.title` and `notes.text`, kept by triggers |
@@ -165,7 +165,7 @@ Server checks:
 
 The getting-ready time before a shift, and the travel time after a night shift, are not offered as free time. Work time includes a night shift that falls inside the plan. A work task with no work time before the next sleep is marked as waiting for work hours. The screen puts forward the task that can be started soonest and lists the rest in rank order.
 
-The Today plan covers from now, or from waking, to the next sleep. `GET /v1/plan/week?offset=N` (-52 to 8) returns Monday to Sunday, N weeks from this one. Tasks are placed from now to the end of the shown week, so none is placed twice. Days already gone show commitments only.
+The Today plan covers from now, or from waking, to the next sleep. `GET /v1/plan/week?offset=N` (-52 to 8) returns Monday to Sunday, N weeks from this one. Tasks are placed from now to the end of the shown week, so none is placed twice. Days already gone show commitments, and each day lists the tasks finished on it in the user's time zone (`completed_at`).
 
 ### 3.4 API details
 
@@ -258,7 +258,7 @@ sequenceDiagram
     alt permission missing or revoked
         C-->>W: 403 reconnect
     else permitted
-        C->>G: events.list, singleEvents, yesterday to 60 days ahead, all pages
+        C->>G: events.list, singleEvents, 60 days back to 60 days ahead, all pages
         alt request fails
             C-->>W: 502, stored events kept
         else success
@@ -423,3 +423,4 @@ None.
 | 2026-12-23 | 1.6 | Added search by meaning. | Phase 5 commit |
 | 2026-12-23 | 1.7 | Added browser tests in `backend/e2e`, run by CI. The app's own sign-in runs, with Google's ends replaced; there is no test sign-in. | Phase 6 commit |
 | 2026-12-23 | 1.8 | Reorganised folders: screens, server packages, test kinds, documents and samples. No change in behaviour. | Restructure commits |
+| 2026-12-23 | 1.9 | Past weeks: finished tasks are recorded and shown; Google is read 60 days back and older events are kept. | Past-weeks commit |

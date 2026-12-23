@@ -30,6 +30,7 @@ export type Plan = {
 export type WeekDay = {
   date: string;
   past: boolean;
+  done: string[];
   all_day: string[];
   blocks: Block[];
   free_hours: number;

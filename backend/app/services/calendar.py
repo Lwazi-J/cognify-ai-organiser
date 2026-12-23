@@ -15,6 +15,8 @@ from . import commitments, imports
 from . import profile as profiles
 
 EVENTS_URL = "https://www.googleapis.com/calendar/v3/calendars/primary/events"
+# How far back and ahead Google is read. Events older than this are kept as they were last read.
+DAYS_BACK, DAYS_AHEAD = 60, 60
 log = logging.getLogger("cognify")
 
 
@@ -114,12 +116,11 @@ def refresh(settings: Settings, user_id: int) -> dict:
         raise reconnect
 
     now = datetime.now(UTC).replace(microsecond=0)
+    since = (now - timedelta(days=DAYS_BACK)).isoformat()
     try:
         refresh_token = Fernet(settings.token_key).decrypt(row["refresh_token_enc"]).decode()
         token = access_token(settings, refresh_token)
-        events = list_events(
-            token, (now - timedelta(days=1)).isoformat(), (now + timedelta(days=60)).isoformat()
-        )
+        events = list_events(token, since, (now + timedelta(days=DAYS_AHEAD)).isoformat())
     except (Revoked, InvalidToken) as failure:
         with connect(path) as db:
             db.execute("UPDATE google_tokens SET calendar_granted = 0 WHERE user_id = ?", (user_id,))
@@ -135,7 +136,11 @@ def refresh(settings: Settings, user_id: int) -> dict:
     zone = ZoneInfo(profile["timezone"] if profile else "UTC")
     entries = [entry for event in events if (entry := _entry(event, zone))]
     with connect(path) as db:
-        db.execute("DELETE FROM commitments WHERE user_id = ? AND source = 'google'", (user_id,))
+        # Only what was read again is replaced, so older events stay for past weeks.
+        db.execute(
+            "DELETE FROM commitments WHERE user_id = ? AND source = 'google' AND ends_at > ?",
+            (user_id, since),
+        )
         for entry in entries:
             commitments.add(db, user_id, entry, "google")
         db.execute("UPDATE google_tokens SET last_read_at = ? WHERE user_id = ?", (now.isoformat(), user_id))

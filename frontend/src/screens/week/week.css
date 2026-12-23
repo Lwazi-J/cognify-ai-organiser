@@ -8,6 +8,7 @@
 .week li { display: grid; padding: 6px 10px; border-left: 3px solid var(--dot); background: var(--raised); border-radius: 8px; font-size: 14px; }
 .week li.work { border-left-color: var(--purple); }
 .week li.study { border-left-color: var(--blue); }
+.week li.done { border-left-color: var(--good); }
 .week time { font-size: 12px; color: var(--muted); }
 .week p { margin: 0; }
 .week .foot { margin-top: auto; }

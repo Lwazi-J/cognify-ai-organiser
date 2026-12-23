@@ -206,3 +206,20 @@ def test_an_older_database_gains_the_new_columns(tmp_path):
     with connect(path) as db:
         for table in ("commitments", "tasks"):
             assert "import_id" in [row["name"] for row in db.execute(f"PRAGMA table_info({table})")]
+
+
+def test_refresh_keeps_events_older_than_it_reads(alice, events, settings):
+    def meeting(title, days_ago):
+        day = date.today() - timedelta(days=days_ago)
+        return {
+            "summary": title,
+            "start": {"dateTime": f"{day}T09:00:00+00:00"},
+            "end": {"dateTime": f"{day}T10:00:00+00:00"},
+        }
+
+    events[:] = [meeting("Long ago", 90), meeting("Last month", 30)]
+    alice.post("/v1/calendar/refresh", headers=APP)
+    events[:] = []  # Google no longer returns either
+    alice.post("/v1/calendar/refresh", headers=APP)
+    with connect(settings.database_path) as db:
+        assert [r["title"] for r in db.execute("SELECT title FROM commitments")] == ["Long ago"]

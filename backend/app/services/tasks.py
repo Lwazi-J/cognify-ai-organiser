@@ -85,6 +85,12 @@ def change(path: str, user_id: int, task_id: int, changes: TaskChange) -> dict:
     values = changes.model_dump(exclude_unset=True, mode="json")
     with connect(path) as db:
         get(db, user_id, task_id)  # 404 unless it is this user's task
+        if "status" in values:
+            # When it was finished, for the week view. Marking it done again keeps the first time.
+            moment = "COALESCE(completed_at, CURRENT_TIMESTAMP)" if values["status"] == "done" else "NULL"
+            db.execute(
+                f"UPDATE tasks SET completed_at = {moment} WHERE id = ? AND user_id = ?", (task_id, user_id)
+            )
         if values:
             # Column names come from TaskChange's fields only; values are bound.
             columns = ", ".join(f"{name} = ?" for name in values)

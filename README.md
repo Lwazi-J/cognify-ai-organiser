@@ -33,7 +33,7 @@ messy note → Gemini reads it → server checks it → you review → task list
 | Today | What to do first with a reason, a timeline and a suggested bedtime |
 | Add note | Summary and action items from pasted text |
 | Tasks | One list across all notes; due date, priority and done; grouped by date or by module or project; tasks can also be typed in |
-| Week | Monday to Sunday: bookings, placed tasks, free hours and what will not fit; arrows move to other weeks |
+| Week | Monday to Sunday: bookings, placed and finished tasks, free hours and what will not fit; arrows move to other weeks |
 | Ask | Questions about past notes, in your own words, answered with the notes named; notes can be opened or deleted |
 | Calendar | Reads Google Calendar (read only), imports `.ics` files, and reads class and exam timetables from a PDF, photo, CSV or pasted text; an exam becomes a task; an import can be removed |
 | Settings | Student, employee or both; working hours; sleep, getting-ready and travel time |
@@ -167,7 +167,7 @@ A smaller one: with search by meaning, a reworded question was answered "Not fou
 
 ## What does not work yet
 
-- A past week shows bookings only, and not Google events older than yesterday, which are not kept.
+- A past week shows bookings and finished tasks. Tasks finished before this was recorded do not appear, and Google events go back only 60 days from the first time the calendar was read.
 - The planner does not reshuffle tasks to fit more in, and allows no breaks.
 - Entries imported before imports could be removed are not listed for removal.
 - Google Calendar reading is tested with a stand-in, not with real events.
@@ -178,7 +178,6 @@ A smaller one: with search by meaning, a reworded question was answered "Not fou
 - Check Google Calendar reading against a real calendar with events in it.
 - Let the planner move tasks around to fit more in, and leave breaks between them.
 - Keep your edits on the review screen if you leave before saving.
-- Keep past Google events, so earlier weeks show them.
 - Read notes in a separate job queue, so the app could serve more than one person well.
 
 ## Privacy and security

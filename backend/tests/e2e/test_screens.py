@@ -65,13 +65,17 @@ def test_an_imported_calendar_file_can_be_removed(page, tmp_path):
 
 
 def test_the_week_moves_forward_and_back(page):
+    header = {"X-Cognify": "1"}
+    task = page.request.post("/v1/tasks", data={"title": "Essay", "category": "study"}, headers=header).json()
+    page.request.patch(f"/v1/tasks/{task['id']}", data={"status": "done"}, headers=header)
     page.goto("/#/week")
     expect(page.locator(".eyebrow")).to_have_text("This week", ignore_case=True)
+    expect(page.locator(".week li.done")).to_contain_text("Essay")
     page.get_by_role("button", name="Next week").click()
     expect(page.locator(".eyebrow")).to_have_text("Next week", ignore_case=True)
     page.get_by_role("button", name="This week").click()
     page.get_by_role("button", name="Previous week").click()
-    expect(page.get_by_text("A past week shows bookings only.")).to_be_visible()
+    expect(page.get_by_text("A past week shows your bookings and the tasks you finished.")).to_be_visible()
 
 
 def test_no_screen_scrolls_sideways_on_a_phone(page):

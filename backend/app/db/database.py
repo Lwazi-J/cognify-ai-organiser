@@ -61,6 +61,7 @@ CREATE TABLE IF NOT EXISTS tasks (
     source         TEXT NOT NULL CHECK (source IN ('note', 'exam', 'typed')),
     note_id        INTEGER REFERENCES notes(id) ON DELETE SET NULL,
     import_id      INTEGER REFERENCES imports(id),
+    completed_at   TEXT,
     created_at     TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -109,6 +110,7 @@ ADDED_COLUMNS = [
     ("tasks", "import_id", "INTEGER REFERENCES imports(id)"),
     ("notes", "error", "TEXT"),
     ("notes", "embedding", "TEXT"),
+    ("tasks", "completed_at", "TEXT"),
 ]
 
 

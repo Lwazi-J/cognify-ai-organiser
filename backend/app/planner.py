@@ -232,7 +232,7 @@ def week(tasks: list, commitments: list, profile: dict, now: datetime, offset: i
     """Monday to Sunday, `offset` weeks from this one.
 
     Tasks are placed from now to the end of the shown week, so one placed in an earlier
-    week is not placed again. Days already gone show bookings only.
+    week is not placed again. Days already gone show bookings and finished tasks.
     """
     today = now.date()
     monday = today - timedelta(days=today.weekday()) + timedelta(weeks=offset)
@@ -269,6 +269,11 @@ def week(tasks: list, commitments: list, profile: dict, now: datetime, offset: i
             {
                 "date": day,
                 "past": day < today,
+                "done": [
+                    t["title"]
+                    for t in tasks
+                    if t["status"] == "done" and t["is_mine"] and t.get("done_on") == day
+                ],
                 "all_day": [
                     c["title"]
                     for c in commitments

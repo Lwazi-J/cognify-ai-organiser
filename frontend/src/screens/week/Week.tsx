@@ -54,7 +54,7 @@ export default function Week() {
           <button type="button" className="ghost" onClick={() => setOffset(0)}>This week</button>
         )}
       </div>
-      {offset < 0 && <p className="muted small">A past week shows bookings only.</p>}
+      {offset < 0 && <p className="muted small">A past week shows your bookings and the tasks you finished.</p>}
 
       {error && <p role="alert" className="notice">{error} <a href="#/today">Go to Today</a></p>}
       {!week && !error && <p role="status">Planning your week…</p>}
@@ -74,12 +74,18 @@ export default function Week() {
           <article key={day.date} className={`card${day.past ? " past" : ""}${day.date === today() ? " now" : ""}`}>
             <h2>{dayName(day.date)}</h2>
             {day.all_day.map((title) => <p key={title} className="muted small">All day: {title}</p>)}
-            {day.blocks.length === 0 && <p className="muted small">Nothing planned</p>}
+            {day.blocks.length + day.done.length === 0 && <p className="muted small">Nothing planned</p>}
             <ul>
               {day.blocks.map((block, index) => (
                 <li key={index} className={colour(block)}>
                   <time>{clock(block.start)}–{clock(block.end)}</time>
                   {block.title}
+                </li>
+              ))}
+              {day.done.map((title, index) => (
+                <li key={`done ${index}`} className="done">
+                  <time>Done</time>
+                  {title}
                 </li>
               ))}
             </ul>
