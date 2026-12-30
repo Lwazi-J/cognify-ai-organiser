@@ -6,7 +6,7 @@ You paste messy notes, such as meeting notes, a study group chat or a transcript
 
 Built as the mini project for The Innoverse's Junior Developer role.
 
-**[Watch the demo video](https://youtu.be/aeK8wTBw16E)** (under 3 minutes, invented data).
+**[Watch the demo video](https://youtu.be/aeK8wTBw16E)**
 
 ## The problem
 
